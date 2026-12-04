@@ -692,23 +692,33 @@ REAL,    INTENT(INOUT)   :: F3(NIJS:NIJL,KL,ML)     !! SPECTRUM AT TIME T+DELT.
 !     LOCAL VARIABLES.                                                         !
 !     ----------------                                                         !
 
-INTEGER :: I,ierr
+INTEGER :: I
 
-REAL, ALLOCATABLE, DIMENSION(:,:,:) :: f1
+!     F1 IS KEPT BETWEEN CALLS (SAVE): ALLOCATING AND FIRST-TOUCHING THE FULL
+!     SPECTRAL FIELD AT EVERY PROPAGATION STEP COSTS PAGE FAULTS AND MAKES THE
+!     TIMING NOISY.
+REAL, ALLOCATABLE, DIMENSION(:,:,:), SAVE :: f1
 
 ! ---------------------------------------------------------------------------- !
 !                                                                              !
 !     0. INITIAL.                                                              !
 !        --------                                                              !
 
-allocate (f1(ninf-1:nsup,1:kl,1:ml))
+IF (ALLOCATED(f1)) THEN
+   IF (LBOUND(f1,1).NE.ninf-1 .OR. UBOUND(f1,1).NE.nsup .OR.                   &
+&      SIZE(f1,2).NE.kl .OR. SIZE(f1,3).NE.ml) DEALLOCATE (f1)
+END IF
+IF (.NOT.ALLOCATED(f1)) allocate (f1(ninf-1:nsup,1:kl,1:ml))
 
 DO I = 1, COUNTER
 
    F1(nijs:nijl,:,:) = F3(:,:,:)           !! COPY INPUT SPECTRA
-     
-   call mpi_exchng (f1(ninf:nsup,:,:))
-   call mpi_barrier (localcomm, ierr)      !! ModR04: MPI_COMM_WORLD->localcomm
+
+!  HALO EXCHANGE. THE WHOLE ARRAY IS PASSED (ASSUMED-SHAPE DUMMY): NO
+!  TEMPORARY COPY. MPI_WAITALL INSIDE MPI_EXCHNG ALREADY COMPLETES ALL
+!  MESSAGES, SO THE FORMER GLOBAL MPI_BARRIER IS NOT NEEDED; IT ONLY MADE
+!  EVERY PROCESS WAIT FOR THE SLOWEST ONE OF ALL.
+   call mpi_exchng (f1)
 
    F1(ninf-1,:,:) = 0.                     !! SPECTRUM AT LAND TO ZERO.
     
@@ -724,8 +734,6 @@ DO I = 1, COUNTER
    END IF
 
 END DO
-
-DEALLOCATE (f1)
 
 ! ---------------------------------------------------------------------------- !
 !                                                                              !

@@ -1513,7 +1513,14 @@ subroutine mpi_exchng (fl)
 !     INTERFACE VARIABLES.                                                     !
 !     --------------------                                                     !
 
-real, dimension (ninf:nsup,kl,ml), intent(inout) :: fl !! frequency spectra
+!     ASSUMED SHAPE: THE ACTUAL ARGUMENT MAY BE THE WHOLE PROPAGATION ARRAY
+!     F1(NINF-1:NSUP,:,:) OR A SECTION F1(NINF:NSUP,:,:). BOTH ARE PASSED BY
+!     DESCRIPTOR WITHOUT A TEMPORARY COPY. (WITH THE FORMER EXPLICIT-SHAPE
+!     DUMMY FL(NINF:NSUP,KL,ML) THE NON-CONTIGUOUS SECTION F1(NINF:NSUP,:,:)
+!     FORCED A COPY-IN/COPY-OUT OF THE COMPLETE SPECTRAL FIELD AT EVERY CALL.)
+!     THE LAST ELEMENT OF DIMENSION 1 ALWAYS CORRESPONDS TO SEA POINT NSUP.
+
+real, intent(inout) :: fl(:,:,:)   !! frequency spectra
 
 ! ---------------------------------------------------------------------------- !
 !
@@ -1522,6 +1529,7 @@ real, dimension (ninf:nsup,kl,ml), intent(inout) :: fl !! frequency spectra
 
 integer :: ir, iproc, ingb, ij, ih, kcount, m, k, ktag, ierr
 integer :: nbufmax
+integer :: ioff        !! fl(ij-ioff,:,:) holds sea point ij
 TYPE(MPI_Status),  dimension(ngbtope+ngbfrompe) :: istatus !! ModR08: Integer->TYPE(MPI_Status)
 !integer :: istatus(MPI_STATUS_SIZE,ngbtope+ngbfrompe)     !! ModR08
 TYPE(MPI_Request), dimension(ngbtope+ngbfrompe) :: ireq    !! ModR08: Integer->TYPE(MPI_Request)
@@ -1535,6 +1543,12 @@ IF (petotal.LE.1) RETURN
 
 extime = MPI_WTIME()-extime
 ktag = 1
+ioff = nsup - size(fl,1)
+if (size(fl,1).lt.nsup-ninf+1 .or. size(fl,2).ne.kl .or. size(fl,3).ne.ml) then
+   write (iu06,*) ' +++ error: Sub. mpi_exchng: wrong shape of spectra ',      &
+&                 shape(fl), ' expected (',nsup-ninf+1,'+,',kl,',',ml,')'
+   call abort1
+endif
 
 nbufmax = MAX(ntopemax,nfrompemax)*kl*ml
 if (.not.allocated(zcombufs)) allocate (zcombufs(nbufmax,ngbtope))
@@ -1553,7 +1567,7 @@ do ingb = 1, ngbtope
          do ih = 1, ntope(iproc)
             ij = ijtope(ih,iproc)
             kcount =  kcount +1
-            zcombufs(kcount,ingb) = fl(ij,k,m)
+            zcombufs(kcount,ingb) = fl(ij-ioff,k,m)
          enddo
       enddo
    enddo
@@ -1620,7 +1634,7 @@ do ingb = 1, ngbfrompe
          do ih = 1, nfrompe(iproc)
             ij = nijstart(iproc)+ih-1
             kcount =  kcount +1
-            fl(ij,k,m) = zcombufr(kcount,ingb)
+            fl(ij-ioff,k,m) = zcombufr(kcount,ingb)
          enddo
       enddo
    enddo
