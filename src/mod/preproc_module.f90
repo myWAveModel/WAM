@@ -229,6 +229,8 @@ INTERFACE SUBGRID_TOPOGRAPHY           !! ARRANGE SUBGRID TOPOGRAPHY.
 END INTERFACE
 PRIVATE SUBGRID_TOPOGRAPHY
 
+PRIVATE TOPO_LON_PERIOD, TOPO_LON_INDEX   !! LONGITUDE INDEX OF INPUT TOPOGRAPHY
+
 ! ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ !
 
 CONTAINS
@@ -1505,7 +1507,7 @@ IREINF= 1
 NBLOCKLAND = 0
 NOBSTRCT = 0
 NX_TH = NX_TR
-IF (NX_TR.LT.NX_TL) NX_TH = NX_TR + NX_T-1
+IF (NX_TR.LT.NX_TL) NX_TH = NX_TR + MAX(TOPO_LON_PERIOD(),NX_T-1) !! WRAPS AROUND
 NTOTPTS = (NY_TT-NY_TB+1)*(NX_TH-NX_TL+1)
 
 DO J = NY_TB, NY_TT
@@ -1514,8 +1516,7 @@ DO J = NY_TB, NY_TT
    LREALLAND=.FALSE.
 
    DO II = NX_TL, NX_TH
-      I = II
-      IF (II.GT.NX_T) I = II-NX_T+1
+      I = TOPO_LON_INDEX(II)
       IF (GRID_IN(I,J).LE.IBLOCKDPT ) THEN
          IF (GRID_IN(I,J).LE.0 ) LREALLAND = .TRUE.
          LLAND =.TRUE.
@@ -1538,14 +1539,13 @@ DO J = NY_TB, NY_TT
    IF (LLAND) THEN
       IF (LREALLAND) THEN
          LNSW=.TRUE.
-         IF (GRID_IN(NX_TL,J).LE.IBLOCKDPT) THEN
+         IF (GRID_IN(TOPO_LON_INDEX(NX_TL),J).LE.IBLOCKDPT) THEN
             L1ST=.TRUE.
          ELSE
             L1ST=.FALSE.
          ENDIF
          DO II = NX_TL+1,NX_TH
-            I = II
-            IF (II.GT.NX_T) I = II-NX_T+1
+            I = TOPO_LON_INDEX(II)
             IF ( ((GRID_IN(I,J).LE.IBLOCKDPT) .NEQV.L1ST)  &
 &                                      .AND. LNSW ) THEN
                LNSW=.FALSE.
@@ -1600,12 +1600,11 @@ IREINF= 1
 NBLOCKLAND = 0
 NOBSTRCT = 0
 NX_TH = NX_TR
-IF (NX_TR.LT.NX_TL) NX_TH = NX_TR + NX_T-1
+IF (NX_TR.LT.NX_TL) NX_TH = NX_TR + MAX(TOPO_LON_PERIOD(),NX_T-1) !! WRAPS AROUND
 NTOTPTS = (NY_TT-NY_TB+1)*(NX_TH-NX_TL+1)
 
 DO II = NX_TL, NX_TH
-   I = II
-   IF (II.GT.NX_T) I = II-NX_T+1
+   I = TOPO_LON_INDEX(II)
    NIOBSLON=0
    LLAND=.FALSE.
    LREALLAND=.FALSE.
@@ -1802,6 +1801,8 @@ FREQ: DO M = 1,ML
             IF (XLONR.GT.EAST_T) XLONR = XLONR - M_S_PER
             NX_TL = NINT(REAL(XLONL - WEST_T)/REAL(DX_T)) + 1
             NX_TR = NINT(REAL(XLONR - WEST_T)/REAL(DX_T)) + 1
+            NX_TL = TOPO_LON_INDEX(NX_TL)     !! WEST OF WEST_T (E.G. IX=1 ON A
+            NX_TR = TOPO_LON_INDEX(NX_TR)     !! GLOBAL GRID) GAVE INDEX < 1.
             CALL COUNT_POINTS_N_S (NX_TL, NX_TR, NY_TB, NY_TT,                 &
 &                                  IBLOCKDPT(IX,K), ITHRSHOLD(IX,K),           &
 &                                  IEXCLTHRSHOLD(IX,K), GRD(IX,K),             &
@@ -1809,7 +1810,7 @@ FREQ: DO M = 1,ML
 &                                  PERCENTLAND(IX,K), PLANDTRHS,               &
 &                                  NOBSTRCT, NTOTPTS)
 
-            HOBSLAT(IX,K) = (1.-FLOAT(NOBSTRCT)/NTOTPTS)
+            HOBSLAT(IX,K) = (1.-FLOAT(NOBSTRCT)/MAX(NTOTPTS,1))
 
          ENDDO           !! LONGITUDES
       ENDDO              !! LATTITUDES
@@ -1848,6 +1849,8 @@ FREQ: DO M = 1,ML
 
             NX_TL = NINT(REAL(XLONL - WEST_T)/REAL(DX_T)) + 1
             NX_TR = NINT(REAL(XLONR - WEST_T)/REAL(DX_T)) + 1
+            NX_TL = TOPO_LON_INDEX(NX_TL)     !! IS=1, IX=1: XLONL IS ONE MODEL
+            NX_TR = TOPO_LON_INDEX(NX_TR)     !! CELL WEST OF AMOWEP (INDEX < 1).
 
             CALL COUNT_POINTS_E_W (NX_TL, NX_TR, NY_TB, NY_TT,                 &
 &                                  IBLOCKDPT(IX,K), ITHRSHOLD(IX,K),           &
@@ -1856,7 +1859,7 @@ FREQ: DO M = 1,ML
 &                                  PERCENTLAND(IX,K), PLANDTRHS, &
 &                                  NOBSTRCT, NTOTPTS)
 
-            HOBSLON(IX,K)= (1.-FLOAT(NOBSTRCT)/NTOTPTS)
+            HOBSLON(IX,K)= (1.-FLOAT(NOBSTRCT)/MAX(NTOTPTS,1))
 
          ENDDO           !! LONGITUDES
       ENDDO              !! LATTITUDES
@@ -1918,6 +1921,8 @@ REAL    :: XLON
 
 ALLOCATE (PERCENTLAND(NX,NY))
 ALLOCATE (PERCENTSHALLOW(NX,NY))
+PERCENTLAND    = 0.   !! PERCENTSHALLOW IS ONLY SET FOR MAINLY-SEA BOXES BELOW,
+PERCENTSHALLOW = 0.   !! BUT COUNT_POINTS_* READ IT FOR EVERY SEA POINT.
 
 NLANDCENTREPM  = (NINT(0.2*REAL(XDELLA)/REAL(DY_T))-1)/2 !! HALF CENTER SIZE OF A GRID BOX
 NLANDCENTREPM  = MAX(NLANDCENTREPM,1)
@@ -1979,9 +1984,7 @@ DO K=1,NY
       DO JJ = J-NJM, J+NJP
          IF (JJ.GE.1 .AND. JJ.LE.NY_T) THEN
             DO II = I-NIM,I+NIP
-               IK = II
-               IF (II.LT.1)    IK = NX_T-1 + II
-               IF (II.GT.NX_T) IK = II - NX_T+1
+               IK = TOPO_LON_INDEX(II)
                IF (GRID_IN(IK,JJ).GE.LAND_LIMIT) THEN
                   NSEA = NSEA+1
                   SEA = SEA + MIN(999.,GRID_IN(IK,JJ))  ! IN WAM 999M IS THE MAXIMUM DEPTH
@@ -2005,9 +2008,7 @@ DO K=1,NY
       DO JJ = J-NLANDCENTREPM, J+NLANDCENTREPM
          IF (JJ.GE.1 .AND. JJ.LE.NY_T) THEN
             DO II = I-NLANDCENTREPM, I+NLANDCENTREPM
-               IK = II
-               IF (II.LT.1)    IK = NX_T-1+II
-               IF (II.GT.NX_T) IK = II-NX_T+1
+               IK = TOPO_LON_INDEX(II)
                IF (GRID_IN(IK,JJ).LT.0.) NLANDCENTRE = NLANDCENTRE+1
             ENDDO
          ENDIF
@@ -2379,6 +2380,56 @@ IF (.NOT.L_OBSTRUCTION_T) THEN
 ENDIF
 
 END SUBROUTINE PREPARE_GRID
+
+! ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ !
+
+INTEGER FUNCTION TOPO_LON_PERIOD () RESULT (NPER)
+
+! ---------------------------------------------------------------------------- !
+!                                                                              !
+!   TOPO_LON_PERIOD - NUMBER OF DISTINCT LONGITUDES OF A GLOBAL INPUT          !
+!                     TOPOGRAPHY, OR 0 IF THE TOPOGRAPHY IS NOT GLOBAL.        !
+!                                                                              !
+!     PER_T (WEST_T + 360 = EAST_T + DX_T): PERIOD IS NX_T.                    !
+!     EAST_T = WEST_T + 360 (FIRST LONGITUDE REPEATED, E.G. ETOPO -180..180):  !
+!     PERIOD IS NX_T-1.                                                        !
+!                                                                              !
+! ---------------------------------------------------------------------------- !
+
+IF (PER_T) THEN
+   NPER = NX_T
+ELSE IF (ABS(EAST_T-WEST_T-M_S_PER) .LE. MAX(DX_T/2,1)) THEN
+   NPER = NX_T-1
+ELSE
+   NPER = 0
+END IF
+
+END FUNCTION TOPO_LON_PERIOD
+
+! ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ !
+
+INTEGER FUNCTION TOPO_LON_INDEX (II) RESULT (I)
+
+! ---------------------------------------------------------------------------- !
+!                                                                              !
+!   TOPO_LON_INDEX - MAPS A LONGITUDE INDEX OF THE INPUT TOPOGRAPHY, WHICH     !
+!                    MAY BE OUTSIDE 1..NX_T, ONTO THE ARRAY GRID_IN.           !
+!                    GLOBAL TOPOGRAPHY: PERIODIC WRAP-AROUND.                  !
+!                    REGIONAL TOPOGRAPHY: CLAMPED TO THE BORDER.               !
+!                                                                              !
+! ---------------------------------------------------------------------------- !
+
+INTEGER, INTENT(IN) :: II
+INTEGER :: NPER
+
+NPER = TOPO_LON_PERIOD()
+IF (NPER.GT.0) THEN
+   I = MODULO(II-1, NPER) + 1
+ELSE
+   I = MAX(1, MIN(II, NX_T))
+END IF
+
+END FUNCTION TOPO_LON_INDEX
 
 ! ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ !
 
