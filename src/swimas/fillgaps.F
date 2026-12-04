@@ -1,4 +1,4 @@
-      SUBROUTINE FILLGAPS( 
+      SUBROUTINE FILLGAPS(
 !                  DIMENSIONS
      &                NSPEC , MPART , NANG , NFRE, M10 ,
 !                  INPUT (FOR SPEC ALSO OUTPUT)
@@ -10,14 +10,14 @@
 !     PURPOSE:
 !     --------
 
-!     FILL GAPS (=HOLES) IN THE TRANSFORMED SPECTRA 
+!     FILL GAPS (=HOLES) IN THE TRANSFORMED SPECTRA
 !     (BUT SOME ZEROS COULD SURVIVE THIS ROUTINE)
 
 !     METHOD:
 !     -------
 
 !     ROUTINE BUILDS FRAMES AROUND GAPS,
-!     FRAMES ARE REDUCED TO AVOID PEAKS, 
+!     FRAMES ARE REDUCED TO AVOID PEAKS,
 !     AND THEN AN INTERPOLATION IS MADE FOR FILLING THE GAPS.
 
 !     EXTERNALS:
@@ -38,13 +38,13 @@
 !     --------
 
       USE YOWGAP,         ONLY : MGAP     ,LANG     ,HANG     ,LFRE    ,
-     &                           HFRE     ,EQUIGAP 
+     &                           HFRE     ,EQUIGAP
 
-      USE WAM_MPI_MODULE, ONLY : IRANK
 
 !-------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: AVOIDPEAKS, GAPINTERPOL, MAKEFRAMES
 
 !     INTERFACE:
 !     ----------
@@ -53,8 +53,8 @@
 !               ARRAY DIMENSIONS.
       REAL SPEC(0:NSPEC,NANG,NFRE)
 !               2D SPECTRA.
-      REAL FX(NANG,NFRE), 
-     &     FY(NANG,NFRE), 
+      REAL FX(NANG,NFRE),
+     &     FY(NANG,NFRE),
      &     FR(NFRE)
 !                POLAR COORDINATES AND FREQUENCIES.
       LOGICAL CONTROL
@@ -65,9 +65,9 @@
 
       INTEGER, ALLOCATABLE :: NGAP(:)
 !                       THE NUMBER OF GAPS
-      INTEGER ISPEC, IGAP, IANG, IFRE
+      INTEGER ISPEC, IANG, IFRE
 !                LOOP INDICES
-      INTEGER :: NSPECSPLIT, ILOOP, NLOOP, ISPECS, ISPECE 
+      INTEGER :: NSPECSPLIT, ILOOP, NLOOP, ISPECS, ISPECE
 
 !-------------------------------------------------------------------
 
@@ -81,16 +81,16 @@
 
       IF( CONTROL ) THEN
          WRITE(IU06,*) 'NUMBER OF LOOPS IN FILLGAPS = ',NLOOP
-         CALL FLUSH(IU06)
+         FLUSH (IU06)
       ENDIF
 
       DO ILOOP = 1,NLOOP
 
         ISPECS=(ILOOP-1)*NSPECSPLIT+1
         ISPECE=MIN(NSPEC,ILOOP*NSPECSPLIT)
- 
-        ALLOCATE(NGAP(ISPECS:ISPECE)) 
-        ALLOCATE(LANG(ISPECS:ISPECE,MGAP)) 
+
+        ALLOCATE(NGAP(ISPECS:ISPECE))
+        ALLOCATE(LANG(ISPECS:ISPECE,MGAP))
         ALLOCATE(HANG(ISPECS:ISPECE,MGAP))
         ALLOCATE(LFRE(ISPECS:ISPECE,MGAP))
         ALLOCATE(HFRE(ISPECS:ISPECE,MGAP))
@@ -101,9 +101,9 @@
 
         IF( CONTROL ) THEN
            WRITE(IU06,*) 'CALLING SUBROUTINE MAKEFRAMES, ILOOP= ',ILOOP
-           CALL FLUSH(IU06)
+           FLUSH (IU06)
         ENDIF
-        CALL MAKEFRAMES( 
+        CALL MAKEFRAMES(
 !            DIMENSIONS
      &               NSPEC ,ISPECS ,ISPECE , NGAP , NANG , NFRE ,
 !            INPUT
@@ -114,9 +114,9 @@
 
         IF( CONTROL ) THEN
            WRITE(IU06,*) 'CALLING SUBROUTINE AVOIDPEAKS, ILOOP= ',ILOOP
-          CALL FLUSH(IU06)
+          FLUSH (IU06)
         ENDIF
-        CALL AVOIDPEAKS( 
+        CALL AVOIDPEAKS(
 !            DIMENSIONS
      &               NSPEC,ISPECS ,ISPECE , MGAP ,NGAP, MPART,NANG,NFRE,
 !            INPUT
@@ -132,9 +132,9 @@
 
         IF( CONTROL ) THEN
            WRITE(IU06,*) 'CALLING SUBROUTINE GAPINTERPOL, ILOOP= ',ILOOP
-           CALL FLUSH(IU06)
+           FLUSH (IU06)
         ENDIF
-        CALL GAPINTERPOL( 
+        CALL GAPINTERPOL(
 !            DIMENSIONS
      &               NSPEC , ISPECS ,ISPECE, MGAP , NGAP , NANG , NFRE,
 !            INPUT ( SPEC ALSO OUTPUT)
@@ -147,7 +147,7 @@
 
         DO IANG = 1,NANG
           DO IFRE = 1,NFRE
-            DO ISPEC = ISPECS ,ISPECE 
+            DO ISPEC = ISPECS ,ISPECE
               SPEC(ISPEC,IANG,IFRE) = MAX(SPEC(ISPEC,IANG,IFRE),0.)
             END DO
           END DO
@@ -157,20 +157,20 @@
 !       4. DEALLOCATE ARRAYS
 !       --------------------
 
-        IF(ALLOCATED(NGAP)) DEALLOCATE(NGAP) 
-        IF(ALLOCATED(LANG)) DEALLOCATE(LANG) 
+        IF(ALLOCATED(NGAP)) DEALLOCATE(NGAP)
+        IF(ALLOCATED(LANG)) DEALLOCATE(LANG)
         IF(ALLOCATED(HANG)) DEALLOCATE(HANG)
         IF(ALLOCATED(LFRE)) DEALLOCATE(LFRE)
         IF(ALLOCATED(HFRE)) DEALLOCATE(HFRE)
-        IF(ALLOCATED(EQUIGAP)) DEALLOCATE(EQUIGAP)     
+        IF(ALLOCATED(EQUIGAP)) DEALLOCATE(EQUIGAP)
 
         IF( CONTROL ) THEN
            WRITE(IU06,*) 'SUBROUTINE GAPINTERPOL ENDS NORMALLY'
-           CALL FLUSH(IU06)
+           FLUSH (IU06)
         ENDIF
         IF( CONTROL ) THEN
            WRITE(IU06,*) 'SUBROUTINE FILLGAPS    ENDS NORMALLY'
-           CALL FLUSH(IU06)
+           FLUSH (IU06)
         ENDIF
 
       ENDDO

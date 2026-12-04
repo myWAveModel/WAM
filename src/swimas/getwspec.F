@@ -1,10 +1,10 @@
        SUBROUTINE GETWSPEC
- 
+
 !---------------------------------------------------------------------
 
 !     PURPOSE
 !     -------
-!     TO COLLECT THE MODEL SPECTRA INFLUENCED BY SAR DATA POINTS 
+!     TO COLLECT THE MODEL SPECTRA INFLUENCED BY SAR DATA POINTS
 !     AND ORGANIZE THEM IN A ONE DIMENSIONAL ARRAY.
 
 !     AUTHOR
@@ -22,26 +22,23 @@
 
 !     MODULES:
 !     --------
-      USE YOWSARAS ,            ONLY : NSPEC, 
-     &            NSPECW   ,JPSIW    ,NW1D     ,NTOSIW1D ,    IGSAR,
-     &            IJSAR    ,LONG     ,LAT      ,COSSARLAT,SINSARLAT,
+      USE YOWSARAS ,            ONLY : NSPEC,
+     &            NSPECW   ,JPSIW    ,NW1D     ,NTOSIW1D ,
+     &            IJSAR    ,LONG     ,COSSARLAT,SINSARLAT,
      &            NSIW1D   ,SPECW    ,DIST     ,
      &            UW10     ,USW      ,THWW
 
-      USE WAM_TIMOPT_MODULE,    ONLY : CDTPRO 
 
       USE WAM_FILE_MODULE,      ONLY : IU06
 
-      USE WAM_GENERAL_MODULE,   ONLY : RAD, DEG, R, PI 
+      USE WAM_GENERAL_MODULE,   ONLY : RAD, DEG, R
 
-      USE WAM_GRID_MODULE,      ONLY : IXLG, KXLT, AMOWEP,    ZDELLO, 
-     &                                 AMOSOP, AMOEAP, AMONOP, 
-     &                                 XDELLA, NGY => NY, SINPH, 
-     &                                 COSPH                              
+      USE WAM_GRID_MODULE,      ONLY : IXLG, KXLT, AMOWEP,    ZDELLO,
+     &                                 XDELLA, NGY => NY, SINPH,
+     &                                 COSPH
 
-      USE WAM_MPI _MODULE,      ONLY : IRANK, NSUP, NINF            ,
+      USE WAM_MPI_MODULE,       ONLY : IRANK, NSUP, NINF            ,
      &                                 NPROC => PETOTAL             ,
-     &                                 NIBLO => NPOI                ,
      &                                 NSTART, NEND                 ,
      &                                 IJS => NSTART, IJL => NEND   ,
      &                                 IGL => PETOTAL
@@ -50,15 +47,13 @@
       USE WAM_MPI_MODULE,       ONLY : NBLO => PETOTAL
 
       USE WAM_MODEL_MODULE,     ONLY : FL3
-     
+
       USE WAM_FRE_DIR_MODULE,   ONLY : NANG => KL, NFRE => ML
 
       USE WAM_MODEL_MODULE,     ONLY : U10OLD => U10, USOLD => USTAR,
      &                                 THWOLD => UDIR
-      
-      USE WAM_ICE_MODULE,       ONLY : GET_ICE, PUT_ICE, ICE_RUN, IJ_ICE
 
-      USE WAM_ICE_GRID_MODULE,  ONLY : ICE_GRID
+      USE WAM_ICE_MODULE,       ONLY : ICE_RUN, N_ICE, IJ_ICE
 
       USE WAM_ASSI_SET_UP_MODULE, ONLY : SARCORDIA, PPSARCF
 
@@ -66,43 +61,48 @@
 !     INTERFACE
 !     ---------
       IMPLICIT NONE
+      EXTERNAL :: RESIZE_GETWSPEC
 
-!           
+!
 !     VARIABLES
 !     ---------
-      INTEGER :: JBL,JP,JSAR,JFRE,JANG,ICOUNT,MAXJPSIW,LLAT,NSIW1D0
-      INTEGER :: ICOUNTOLD,IC,ICC,J,K
-      INTEGER,DIMENSION(NSPEC) :: IS,KS 
+      INTEGER :: JP,JSAR,JFRE,JANG,ICOUNT,MAXJPSIW,LLAT,NSIW1D0
+      INTEGER :: ICOUNTOLD,IC,ICC,J
+      INTEGER,DIMENSION(NSPEC) :: IS,KS
       INTEGER,ALLOCATABLE :: INDEX(:)
 
-      REAL :: DELLON, XI, THRSCI
+      REAL :: DELLON, XI
       REAL :: XMAX, DEFAULT_DIST
       REAL,ALLOCATABLE,DIMENSION(:) :: ADS
-     
-      LOGICAL,ALLOCATABLE,DIMENSION(:) :: LOSAR 
-     
-      INTEGER, ALLOCATABLE :: KXLTMIN(:)   
-      INTEGER, ALLOCATABLE :: KXLTMAX(:)   
+      LOGICAL,ALLOCATABLE,DIMENSION(:) :: L_ICE
+
+      LOGICAL,ALLOCATABLE,DIMENSION(:) :: LOSAR
+
+      INTEGER, ALLOCATABLE :: KXLTMIN(:)
+      INTEGER, ALLOCATABLE :: KXLTMAX(:)
 
 
       INTEGER, PARAMETER :: KIND_D = 8
 
       REAL (KIND=KIND_D) :: XDELLA_REAL
       REAL (KIND=KIND_D) :: AMOWEP_REAL
-      REAL (KIND=KIND_D), ALLOCATABLE :: ZDELLO_REAL(:)      
-     
+      REAL (KIND=KIND_D), ALLOCATABLE :: ZDELLO_REAL(:)
 
-      INTEGER :: IP, IJ,IX       
 
-      REAL (KIND=KIND_D), PARAMETER :: FRAC_SEC_R = 100.D0           !! M_SEC = SECONDS * FRAC_SEC.
-      REAL (KIND=KIND_D), PARAMETER :: M_MINUTE_R = 60.D0*FRAC_SEC_R !! M_SEC = MINUTES * M_MINUTE.
-      REAL (KIND=KIND_D), PARAMETER :: M_DEGREE_R = 60.D0*M_MINUTE_R !! M_SEC = DEGREES * M_DEGREE.
-      REAL (KIND=KIND_D), PARAMETER :: M_S_PER_R = 360.D0*M_DEGREE_R !! M_SEC PER CYCLE OF LONGITUDES.
+      INTEGER :: IP, IJ
+
+      ! M_SEC = SECONDS * FRAC_SEC.
+      REAL (KIND=KIND_D), PARAMETER :: FRAC_SEC_R = 100.D0
+      ! M_SEC = MINUTES * M_MINUTE.
+      REAL (KIND=KIND_D), PARAMETER :: M_MINUTE_R = 60.D0*FRAC_SEC_R
+      ! M_SEC = DEGREES * M_DEGREE.
+      REAL (KIND=KIND_D), PARAMETER :: M_DEGREE_R = 60.D0*M_MINUTE_R
+      ! M_SEC PER CYCLE OF LONGITUDES.
 
 !--------------------------------------------------------------------
 
       XDELLA_REAL = XDELLA
-      AMOWEP_REAL = AMOWEP 
+      AMOWEP_REAL = AMOWEP
 
 ! --------------------------------------------------------------------
 
@@ -124,7 +124,6 @@
 
 ! ---------------------------------------------------------------------
 
-      THRSCI=0.3
 
 !     1.0 ALLOCATE ARRAYS FROM MODULE
 !     --------------------------------
@@ -142,7 +141,8 @@
       ALLOCATE(NW1D(NINF-1:NSUP,NBLO))
 
       IF(XDELLA_REAL.LT.0.3) THEN
-        NSPECW=250000/NPROC        ! 20000 can be changed according to model domain and nproc
+        ! 20000 can be changed according to model domain and nproc
+        NSPECW=250000/NPROC
       ELSE
         NSPECW=INT((1.5/XDELLA_REAL)**2*9000./NPROC)
       ENDIF
@@ -156,12 +156,12 @@
       NSIW1D=NSIW1D0
       ALLOCATE(DIST(NSPECW,JPSIW))
 
-             
-!     2.0 LABEL WAM SPECTRA THAT ARE INFLUENCED BY THE SAR 
-!         OBSERVATIONS AND ASSOCIATE THEM TO SAR WITHIN A 
+
+!     2.0 LABEL WAM SPECTRA THAT ARE INFLUENCED BY THE SAR
+!         OBSERVATIONS AND ASSOCIATE THEM TO SAR WITHIN A
 !         XMAX DISTANCE (in radian).
 
-!     MAXIMUN EXTEND OF XMAX IN NUMBER OF GRID POINTS 
+!     MAXIMUN EXTEND OF XMAX IN NUMBER OF GRID POINTS
       XMAX=PPSARCF*SARCORDIA/R
 
       LLAT = NINT(DEG*XMAX/XDELLA_REAL)+1
@@ -196,11 +196,23 @@
 
         ALLOCATE(ADS(IJS(IRANK):IJL(IRANK)))
         ALLOCATE(LOSAR(IJS(IRANK):IJL(IRANK)))
+
+!       ICE MASK OF THE LOCAL SEA POINTS FROM THE WAM ICE POINT LIST
+!       (ICE_GRID IS ONLY ALLOCATED BY THE "ARNO" ICE READER).
+        ALLOCATE(L_ICE(IJS(IRANK):IJL(IRANK)))
+        L_ICE = .FALSE.
+        IF (ICE_RUN) THEN
+          DO J=1,N_ICE
+            JP = IJ_ICE(J)
+            IF (JP.GE.IJS(IRANK) .AND. JP.LE.IJL(IRANK))
+     &        L_ICE(JP)=.TRUE.
+          ENDDO
+        ENDIF
         DO JP=IJS(IRANK),IJL(IRANK)
           LOSAR(JP)=.FALSE.
         ENDDO
 
-        
+
         DO JSAR=1,NSPEC
 !         exclude sar point that are obviously outside the sub region
           IF(KS(JSAR).GE.KXLTMIN(IRANK)-LLAT .AND.
@@ -208,9 +220,9 @@
      &       IS(JSAR).GT.0 .AND. KS(JSAR).GT.0 ) THEN
 
             DO JP=IJS(IRANK),IJL(IRANK)
-              IF(.NOT.ICE_RUN .OR. (ICE_GRID(IXLG(JP),KXLT(JP))
-     &           .LE.THRSCI).AND. ABS(KS(JSAR)-KXLT(JP)).LE.LLAT) THEN
-!              IF(.NOT.ICE_RUN .OR. IJ_ICE(IRANK).LE.THRSCI) THEN  
+              IF(.NOT.ICE_RUN .OR. (.NOT.L_ICE(JP) .AND.
+     &           ABS(KS(JSAR)-KXLT(JP)).LE.LLAT)) THEN
+!              IF(.NOT.ICE_RUN .OR. IJ_ICE(IRANK).LE.THRSCI) THEN
                 XI = AMOWEP_REAL +REAL(IXLG(JP)-1)*ZDELLO_REAL(KXLT(JP))
                 DELLON=RAD*(LONG(JSAR,2) - XI)
                 ADS(JP)=COS(DELLON)*COSSARLAT(JSAR)*COSPH(KXLT(JP))+
@@ -233,7 +245,7 @@
             DO ICC=1,IC
               NTOSIW1D(INDEX(ICC)) = NTOSIW1D(INDEX(ICC)) + 1
             ENDDO
-           
+
 
             DO JP=IJS(IRANK),IJL(IRANK)
               IF(ADS(JP).LE.XMAX.AND.LOSAR(JP))THEN
@@ -281,6 +293,7 @@
 
         DEALLOCATE(ADS)
         DEALLOCATE(LOSAR)
+        DEALLOCATE(L_ICE)
 
 
         DO JP=IJS(IRANK),IJL(IRANK)
@@ -294,7 +307,7 @@
 
       IF(ICOUNT.LE.0 .OR. MAXJPSIW.LE. 0 ) THEN
         NSPECW = 0
-      ELSE 
+      ELSE
         CALL RESIZE_GETWSPEC(ICOUNT, MAXJPSIW, DEFAULT_DIST, NSIW1D0)
       ENDIF
       WRITE(IU06,*)' '
@@ -318,7 +331,7 @@
 !            IF(IRANK.NE.IGL) THEN
               DO JFRE=1,NFRE
                 DO JANG=1,NANG
-                  DO JP = IJS(IRANK),IJL(IRANK)                  
+                  DO JP = IJS(IRANK),IJL(IRANK)
                     IF(NW1D(JP,IRANK).GT.0) THEN
                       SPECW(NW1D(JP,IRANK),JANG,JFRE)=FL3(JP,JANG,JFRE)
                     ENDIF
@@ -328,7 +341,7 @@
 !            ENDIF
 !        ENDDO
 
-!      write(iu06,*) 'MIN MAX SPECW', MINVAL(SPECW), MAXVAL(SPECW)       
+!      write(iu06,*) 'MIN MAX SPECW', MINVAL(SPECW), MAXVAL(SPECW)
 
 
 !       4. READ U10 WINDS AND DEFINE U10 AND THW FROM WAM SPECTRA
@@ -340,9 +353,9 @@
 
         DO JP = IJS(IRANK),IJL(IRANK)
           IF(NW1D(JP,IRANK).GT.0) THEN
-            UW10(NW1D(JP,IRANK)) = U10OLD(JP)       
-            USW(NW1D(JP,IRANK)) = USOLD(JP)       
-            THWW(NW1D(JP,IRANK)) = THWOLD(JP)       
+            UW10(NW1D(JP,IRANK)) = U10OLD(JP)
+            USW(NW1D(JP,IRANK)) = USOLD(JP)
+            THWW(NW1D(JP,IRANK)) = THWOLD(JP)
           ENDIF
         ENDDO
       ENDIF

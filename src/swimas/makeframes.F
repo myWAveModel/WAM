@@ -1,4 +1,4 @@
-      SUBROUTINE MAKEFRAMES( 
+      SUBROUTINE MAKEFRAMES(
 !                  DIMENSIONS
      &               NSPEC ,ISPECS ,ISPECE,  NGAP ,  NANG , NFRE,
 !                  INPUT
@@ -31,12 +31,13 @@
 !-------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: RESIZE_GAP_ARRAY
 
 !     INTERFACE:
 !     ----------
 
-      INTEGER :: NGAP(ISPECS:ISPECE)
       INTEGER NSPEC, ISPECS, ISPECE, NANG, NFRE
+      INTEGER :: NGAP(ISPECS:ISPECE)
 !                  ARRAY DIMENSIONS.
       REAL SPEC(0:NSPEC,NANG,NFRE)
 !                   2D SPECTRUM.
@@ -45,7 +46,7 @@
 !     ----------------
 
       INTEGER, ALLOCATABLE ::  GAP(:,:,:)
-!                   ASSIGNMENT OF A GAP NUMBER TO A 
+!                   ASSIGNMENT OF A GAP NUMBER TO A
 !                   FREQUENCY-DIRECTIONAL BIN.
       INTEGER ISPEC, IGAP, JGAP, KGAP, IANG, IFRE
 !                    LOOP INDICES.
@@ -54,13 +55,13 @@
       INTEGER LANG0, HANG0, LFRE0, HFRE0
 !                    FOR TEMPORARILY STORAGE.
       INTEGER MAXNGAP
-!                    THE MAXIMAL NUMBER OF GAPS OCCURING IN ONE 
+!                    THE MAXIMAL NUMBER OF GAPS OCCURING IN ONE
 !                    SPECTRUM.
       INTEGER GAP0
 !                    TEMPORARILY USE.
       LOGICAL :: NEWGAP(ISPECS:ISPECE)
       LOGICAL WRAPI, WRAPJ
-!                    FLAG INDICATING IF GAPI RESP. GAPJ WRAPP 
+!                    FLAG INDICATING IF GAPI RESP. GAPJ WRAPP
 !                    AROUND 0 DEGREE ?
 
 !-------------------------------------------------------------------
@@ -81,7 +82,7 @@
       END DO
       DO IGAP = 1,MGAP
         DO JGAP = 1,MGAP
-          DO ISPEC = ISPECS,ISPECE 
+          DO ISPEC = ISPECS,ISPECE
             EQUIGAP(ISPEC,IGAP,JGAP) = .FALSE.
           END DO
         END DO
@@ -105,7 +106,7 @@
         END IF
         DO IFRE = 1,NFRE
           NEWGAP = .FALSE.
-          DO ISPEC = ISPECS,ISPECE 
+          DO ISPEC = ISPECS,ISPECE
             IF( SPEC(ISPEC,IANG,IFRE).EQ.GAPVAL )THEN
               NEWGAP(ISPEC) = .TRUE.
               IF( IFRE.GT.1 )THEN
@@ -149,7 +150,7 @@
             END IF
           END DO
 
-          DO ISPEC = ISPECS,ISPECE 
+          DO ISPEC = ISPECS,ISPECE
             IF( NEWGAP(ISPEC) )THEN
               NGAP(ISPEC) = NGAP(ISPEC) + 1
               IF( NGAP(ISPEC).GT.MGAP ) THEN
@@ -157,12 +158,12 @@
               ENDIF
             END IF
           END DO
-          DO ISPEC = ISPECS,ISPECE 
+          DO ISPEC = ISPECS,ISPECE
             IF( NEWGAP(ISPEC) )THEN
               GAP(ISPEC,IANG,IFRE) = NGAP(ISPEC)
             END IF
           END DO
-          DO ISPEC = ISPECS,ISPECE 
+          DO ISPEC = ISPECS,ISPECE
             IF( NEWGAP(ISPEC) )THEN
               GAP0 = NGAP(ISPEC)
               LANG(ISPEC,GAP0) = IANG
@@ -178,20 +179,20 @@
       DEALLOCATE(GAP)
 
       MAXNGAP = 0
-      DO ISPEC = ISPECS,ISPECE 
+      DO ISPEC = ISPECS,ISPECE
         MAXNGAP = MAX(MAXNGAP,NGAP(ISPEC))
       END DO
 
 !------------------------------------------------------------------
 
-!     2.1 COMBINE FRAMES THAT OVERLAP OR ARE CONTAINED IN ONE 
+!     2.1 COMBINE FRAMES THAT OVERLAP OR ARE CONTAINED IN ONE
 !         ANOTHER.
 !     --------------------------------------------------------------
 
       DO IGAP = 1,MAXNGAP
         DO JGAP = 1,MAXNGAP
 
-          DO ISPEC = ISPECS,ISPECE 
+          DO ISPEC = ISPECS,ISPECE
             IF( EQUIGAP(ISPEC,IGAP,JGAP).AND.IGAP.NE.JGAP )THEN
               IF( HANG(ISPEC,IGAP)+1.EQ.LANG(ISPEC,IGAP) )THEN
                 LANG(ISPEC,IGAP) = 1
@@ -286,7 +287,7 @@
 !     2.2 REDUCE INDICES OF FRAMES :
 !     ------------------------------
 
-      DO ISPEC = ISPECS,ISPECE 
+      DO ISPEC = ISPECS,ISPECE
         DO IGAP = 1,NGAP(ISPEC)-1
           JGAP = IGAP+1
           DO WHILE( JGAP.LE.NGAP(ISPEC) )

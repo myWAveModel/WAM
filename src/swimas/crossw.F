@@ -1,7 +1,7 @@
       SUBROUTINE CROSSW(
 !             DIMENSIONS
-     &          NSPECS ,NSPECW ,MPART, JPSIW, 
-     &          NPARTW, NPARTS ,MAXMPART, 
+     &          NSPECS ,NSPECW ,MPART, JPSIW,
+     &          NPARTW, NPARTS ,MAXMPART,
 !             INPUT
      &          DISMIN,
      &          NSIW1D, NTOSIW1D,
@@ -9,7 +9,7 @@
      &          XMEANEW , XMEANANGW, XMEANFREW ,
      &          CONTROL,
 !             OUTPUT
-     &          NPASC2W, CORRELTAS, EP, XKP, YKP) 
+     &          NPASC2W, CORRELTAS, EP, XKP, YKP)
 
 !-----------------------------------------------------------------------
 
@@ -18,7 +18,7 @@
 
 !     CROSSASSIGN WAM AND SAR PARTITIONINGS.
 
-!     
+!
 !     AUTHOR:
 !     -------
 
@@ -44,10 +44,10 @@
 
       IMPLICIT NONE
 
-      INTEGER 
+      INTEGER
      & NSPECW,NSPECS,
 !          NUMBER OF WAM-SAR SPECTRA.
-     & MPART, JPSIW, 
+     & MPART, JPSIW,
 !    MAXIMUM NUMBER OF PARTITIONINGS, MAXIMUM  NUMBER OF SAR POINTS
 !    INFLUENCING ONE WAM POINT.
      & NSIW1D(NSPECW,JPSIW),NTOSIW1D(NSPECW),
@@ -57,27 +57,27 @@
 !          NUMBER OF WAVE SYSTEMS IN WAM AND SAR SPECTRA, RESPECTIVELY.
       INTEGER :: MAXMPART
 !     MAXIMUM NUMBER OF PARTITIONINGS USED
-      REAL 
+      REAL
      & XMEANEW(NSPECW,MPART), XMEANES(NSPECS,MPART),
 !          MEAN ENERGIES OF PARTITIONINGS IN WAM SPECTRA.
      & XMEANANGW(NSPECW,MPART),XMEANANGS(NSPECS,MPART),
-!          MEAN DIRECTIONS 
+!          MEAN DIRECTIONS
      & XMEANFREW(NSPECW,MPART),XMEANFRES(NSPECS,MPART),
 !          MEAN FREQUENCIES OF PARTITIONINGS
      & EP(NSPECW,MPART),XKP(NSPECW,MPART),YKP(NSPECW,MPART)
-!          MEAN ENERGIES, WAVE NUMBER COMPONENTS OF PARTITIONINGS 
+!          MEAN ENERGIES, WAVE NUMBER COMPONENTS OF PARTITIONINGS
 !          IN WAM SPECTRA.
       REAL, ALLOCATABLE :: DIST(:,:)
 !           DISTANCE IN KX - KY PLANE OF WAM AND SAR PARTITIONINGS.
       REAL
      &  DISMIN
-!           SAR AND WAM WAVESYSTEMS ARE CROSS ASSIGNED IF THEIR 
+!           SAR AND WAM WAVESYSTEMS ARE CROSS ASSIGNED IF THEIR
 !           DISTANCE IN WAVE NUMBER SPACE IS LESS THAN DISMIN.
 
       LOGICAL CONTROL, LALLOUTPUT
 !                     (INPUT) WRITE CONTROL MESSAGES ON UNIT 6 ?
 !                     .TRUE. = YES , .FALSE. = NO
-      INTEGER   
+      INTEGER
      & NPASC2W(NSPECW,MPART,JPSIW),
 !         WAM --> SAR CROSSASSIGNMENT
 !         INDEX OF PARTITIONING IN SAR SPECTRUM NSIW1D(NSPEC,JPSI)
@@ -92,13 +92,13 @@
 
       REAL
      &  MINDISH,MINDIST,MINDIS(MPART)
-      INTEGER 
+      INTEGER
      & JSPEC,JPARTW,JPARTS,JSAR,IDSAR,JPARWH,JPARSH,IPSH,JPARWH1
 !         COUNTERS
       INTEGER NPARTWMAX, NPARTSMAX
 !                      MAXIMUM VALUE OF NPARTW/NPARTS OVER ALL
 !                      SPECTRA
-      REAL 
+      REAL
      & FSX(NSPECS,MPART), FSY(NSPECS,MPART)
 !         MEAN WAVE NUMBERS OF SAR PARTITIONINGS.
       REAL :: AKABS
@@ -135,7 +135,7 @@
         DO JSPEC = 1,NSPECW
           IF(JPARTW.LE.NPARTW(JSPEC)) THEN
             AKABS=(ZPI*XMEANFREW(JSPEC,JPARTW))**2/G
-            EP(JSPEC,JPARTW)=XMEANEW(JSPEC,JPARTW) 
+            EP(JSPEC,JPARTW)=XMEANEW(JSPEC,JPARTW)
             XKP(JSPEC,JPARTW)
      &         = AKABS * COS( XMEANANGW(JSPEC,JPARTW) )
             YKP(JSPEC,JPARTW)
@@ -162,8 +162,8 @@
         END DO
       END DO
 
-!     FOR EACH WAM SPECTRUM CROSSASSIGN ITS PARTITIONINGS TO 
-!     THOSE OF ALL 
+!     FOR EACH WAM SPECTRUM CROSSASSIGN ITS PARTITIONINGS TO
+!     THOSE OF ALL
 !     SAR RETRIEVED SPECTRA INFLUENCING THE WAM GRID POINT.
 
       DO JSPEC=1,NSPECW
@@ -193,17 +193,17 @@
           NPASC2W(JSPEC,JPARTW,JSAR)=0
           MINDIST=100.
           DO JPARTS = 1,NPARTS(IDSAR)
-	    IF (XMEANEW(JSPEC,JPARTW).EQ.0 .OR.
-     &	       XMEANES(IDSAR,JPARTS).EQ.0 ) then
-	      write(*,*) 'error in crossw:'
-	      write(*,*) jspec,jpartw,jparts,xmeanew(jspec,jpartw),
-     &		      xmeanes(idsar,jparts)
-	      STOP
-	    ENDIF
+          IF (XMEANEW(JSPEC,JPARTW).EQ.0 .OR.
+     &         XMEANES(IDSAR,JPARTS).EQ.0 ) then
+            write(*,*) 'error in crossw:'
+            write(*,*) jspec,jpartw,jparts,xmeanew(jspec,jpartw),
+     &                xmeanes(idsar,jparts)
+            STOP
+          ENDIF
             EFAC = MAX(XMEANEW(JSPEC,JPARTW)/XMEANES(IDSAR,JPARTS),
      &              XMEANES(IDSAR,JPARTS)/XMEANEW(JSPEC,JPARTW))
-            IF( DIST(JPARTW,JPARTS).LT.DISMIN 
-     &	       .AND. EFAC .LT. MAXEFAC) THEN
+            IF( DIST(JPARTW,JPARTS).LT.DISMIN
+     &         .AND. EFAC .LT. MAXEFAC) THEN
               IF(DIST(JPARTW,JPARTS).LT.MINDIST) THEN
                 IF(CORRELTAS(JSPEC,JPARTS,JSAR).LT.0 ) THEN
                   IF(NPASC2W(JSPEC,JPARTW,JSAR).GT.0) THEN

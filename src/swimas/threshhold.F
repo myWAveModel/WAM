@@ -1,4 +1,4 @@
-      SUBROUTINE THRESHHOLD( 
+      SUBROUTINE THRESHHOLD(
 !                  DIMENSIONS
      &               NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                  INPUT/OUTPUT
@@ -15,13 +15,13 @@
 !     --------
 
 !     COMBINES PARTS IF MINIMUM ENERGY BETWEEN PEAKS IS LARGER THAN
-!     >LEVEL<  TIMES THE LOWEST ENERGY OF THE PEAKS. 
+!     >LEVEL<  TIMES THE LOWEST ENERGY OF THE PEAKS.
 
 !     METHOD:
 !     -------
 
-!     FOR EVERY SPECTRUM AND EVERY PAIR OF PEAKS "WALK" THE MOST 
-!     DIRECT WAY IN THE GRID FROM ONE PEAK TO THE OTHER. 
+!     FOR EVERY SPECTRUM AND EVERY PAIR OF PEAKS "WALK" THE MOST
+!     DIRECT WAY IN THE GRID FROM ONE PEAK TO THE OTHER.
 
 !     EXERNALS:
 !     ---------
@@ -31,6 +31,7 @@
 !-----------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: DOCOMBINE
 
 !     INTERFACE:
 !     ----------
@@ -51,7 +52,7 @@
       REAL FX(NSPEC,MPART), FY(NSPEC,MPART),
      &     MEANE(NSPEC,MPART),
      &     SPREAD(NSPEC,MPART),
-!                  MEAN WAVE NUMBERS, MEAN ENERGY AND SPREAD OF 
+!                  MEAN WAVE NUMBERS, MEAN ENERGY AND SPREAD OF
 !                  PARTITIONINGS.
      &     SUMX(NSPEC,MPART), SUMY(NSPEC,MPART),
      &     SUMXX(NSPEC,MPART), SUMYY(NSPEC,MPART)
@@ -65,25 +66,25 @@
 !     ----------------
 
       INTEGER ISPEC, IPART, JPART, IANG, IFRE
-!                   LOOP INDEXES. 
+!                   LOOP INDEXES.
       LOGICAL COMBINE
       INTEGER DISTANG, DISTFRE
 !                   ABSOLUT VALUE OF DISTANCE IN GRIDPOINTS BETWEEN
 !                   BOTH PEAKS IN ANGLE OR FREQUENCY RSP.
       INTEGER DIST
-!                   THE DISTANCE IN GRIDPOINTS BETWEEN TWO PEAKS. 
+!                   THE DISTANCE IN GRIDPOINTS BETWEEN TWO PEAKS.
       INTEGER STEPANG, STEPFRE
 !                   DIRECTION FOR "WALKING" IN THE GRID FROM ONE PEAK TO
 !                   THE OTHER,CONTAINS -1 OR 1.
       INTEGER IDIST
-!                   COUNTS STEPS WHILE "WALKING" IN THE GRID FROM ONE 
+!                   COUNTS STEPS WHILE "WALKING" IN THE GRID FROM ONE
 !                   PEAK TO THE OTHER.
       INTEGER SUMANG, SUMFRE
 !                  SUMS TO DECIDE IF TO MAKE A ANG-STEP OR A FRE-STEP
 !                  while "walking" in the grid from one peak to
 !                  the other
       INTEGER DIST2ANG, DIST2FRE
-!                  TWICE THE VALUE DISTANG OR DISTFRE RSP. 
+!                  TWICE THE VALUE DISTANG OR DISTFRE RSP.
       REAL PEAKENERGY
       INTEGER TEMP1, TEMP2, IPA, JPA
 !                  FOR TEMPORARILY USE
@@ -118,7 +119,7 @@
             STEPFRE = SIGN(1,DISTFRE)
             DISTFRE = ABS(DISTFRE)
             DIST = DISTANG  + DISTFRE
-            PEAKENERGY = MIN( 
+            PEAKENERGY = MIN(
      &          SPEC(ISPEC,PEAKANG(ISPEC,IPART),PEAKFRE(ISPEC,IPART)),
      &          SPEC(ISPEC,PEAKANG(ISPEC,JPART),PEAKFRE(ISPEC,JPART)))
             IANG = PEAKANG(ISPEC,IPART)
@@ -171,7 +172,7 @@
                 IDIST = IDIST + 2
               END IF
                 IF(PART(ISPEC,IANG,IFRE).NE.IPA.AND.
-     &             PART(ISPEC,IANG,IFRE).NE.JPA) 
+     &             PART(ISPEC,IANG,IFRE).NE.JPA)
      &              COMBINE = .FALSE.
 
             END DO

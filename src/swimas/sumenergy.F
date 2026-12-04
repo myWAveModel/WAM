@@ -1,10 +1,10 @@
-      SUBROUTINE SUMENERGY( 
+      SUBROUTINE SUMENERGY(
 !                  DIMENSIONS
-     &               NSPEC , MPART , NPART , NANG , NFRE , M10, 
+     &               NSPEC , MPART , NPART , NANG , NFRE , M10,
 !                  INPUT
      &               SPEC , PART ,
 !                  OUTPUT
-     &               MEANE , SPREAD , 
+     &               MEANE , SPREAD ,
 !                  WORK SPACE
      &               SUMX , SUMY , SUMXX , SUMYY ,
      &               SUM0 , SUMX0 , SUMY0 , SUMXX0 , SUMYY0 )
@@ -23,11 +23,9 @@
 
       USE YOWFRED,              ONLY : WETAIL
 
-      USE WAM_FRE_DIR_MODULE,   ONLY : FR, DFIM, COSTH, SINTH, DELTH, DF
+      USE WAM_FRE_DIR_MODULE,   ONLY : FR, DFIM, COSTH, SINTH, DELTH
 
-      USE WAM_MPI_MODULE,       ONLY : IRANK
 
-      USE WAM_FILE_MODULE,      ONLY : IU06
 !-----------------------------------------------------------------------
 
       IMPLICIT NONE
@@ -40,7 +38,7 @@
       REAL SPEC(0:NSPEC,NANG,NFRE)
 !                    2D SPECTRA.
       INTEGER PART(NSPEC,NANG,NFRE)
-!                    PART(..) GIVES NUMBER OF PARTITIONING FOR EACH 
+!                    PART(..) GIVES NUMBER OF PARTITIONING FOR EACH
 !                    SPECTRAL BIN.
       REAL MEANE(NSPEC,MPART),
      &     SPREAD(NSPEC,MPART),
@@ -53,7 +51,7 @@
      &     SUMY0(NSPEC,MPART),SUMYY0(NSPEC,MPART)
 !                    TEMPORARY SPACE.
 
-!      REAL, PARAMETER :: WETAIL = 0.25 
+!      REAL, PARAMETER :: WETAIL = 0.25
 
 !     LOCAL VARIABLES:
 !     ----------------
@@ -62,7 +60,7 @@
 !                  LOOP INDEXES.
       REAL FX, FY
 !                  WAVE NUMBERS.
-      REAL FACTOR 
+      REAL FACTOR
 
 !-----------------------------------------------------------------------
 
@@ -84,10 +82,10 @@
         DO IPART = 1,MPART
           DO ISPEC = 1,NSPEC
             SUM0(ISPEC,IPART) = 0.
-            SUMX0(ISPEC,IPART) = 0. 
-            SUMY0(ISPEC,IPART) = 0. 
-            SUMXX0(ISPEC,IPART) = 0. 
-            SUMYY0(ISPEC,IPART) = 0. 
+            SUMX0(ISPEC,IPART) = 0.
+            SUMY0(ISPEC,IPART) = 0.
+            SUMXX0(ISPEC,IPART) = 0.
+            SUMYY0(ISPEC,IPART) = 0.
           END DO
         END DO
 

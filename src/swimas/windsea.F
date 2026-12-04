@@ -1,14 +1,14 @@
-      SUBROUTINE WINDSEA( 
+      SUBROUTINE WINDSEA(
 !                  DIMENSIONS
-     &               NSPEC , MPART , NPART , NANG , NFRE , M10, 
+     &               NSPEC , MPART , NPART , NANG , NFRE , M10,
 !                  INPUT
-     &               SPEC , PART , 
+     &               SPEC , PART ,
 !                  OUTPUT
-     &               PARTINFO , 
+     &               PARTINFO ,
 !                  INPUT
      &               PEAKANG , PEAKFRE , FX, FY,
      &               MEANE ,  MEANANG, MEANFRE ,
-     &               SPREAD , 
+     &               SPREAD ,
 !                  WORK SPACE
      &               SUMX , SUMY , SUMXX , SUMYY ,
 !                  INPUT TABLES
@@ -19,7 +19,7 @@
 !     PURPOSE:
 !     --------
 
-!     DECIDES WHICH ARE WINDSEA (=1), MIXED (=2), AND 
+!     DECIDES WHICH ARE WINDSEA (=1), MIXED (=2), AND
 !     SWELL (=0) , OLD WINDSEA (=3) SYSTEMS,
 !     STORES THIS INFORMATION IN ARRAY PARTINFO AND
 !     COMBINES ALL WINDSEA PEAKS.
@@ -42,6 +42,7 @@
 !-----------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: DOCOMBINE
 
 !     INTERFACE:
 !     ----------
@@ -55,7 +56,7 @@
      &        PEAKANG(NSPEC,NANG*NFRE/2),
      &        PEAKFRE(NSPEC,NANG*NFRE/2)
 !           PART(..) GIVES NUMBER OF PARTITIONING FOR EACH SPECTRAL BIN.
-!           PARTINFO =1 -> WIND SEA, =2 -> MIXED WIND SEA-SWELL, 
+!           PARTINFO =1 -> WIND SEA, =2 -> MIXED WIND SEA-SWELL,
 !           =0 -> swell , 3=old windsea.
 !           INDEX OF PEAK DIRECTION AND PEAK FREQUENCY OF PARTITIONINGS.
 
@@ -99,7 +100,7 @@
 !     ------------------------------------
 
       TWEG = 28. * ZPI / G
-      TWEGO = 1.2 * TWEG 
+      TWEGO = 1.2 * TWEG
 
       DO ISPEC = 1,NSPEC
         THWQ = THW(ISPEC)
@@ -153,14 +154,14 @@
             ELSE
               DO WHILE( PARTINFO(ISPEC,JPART).gt.0
      &            .AND.JPART.LE.NPART(ISPEC) )
-                CALL DOCOMBINE( 
+                CALL DOCOMBINE(
 !                      DIMENSIONS
      &                   IPART , JPART , ISPEC ,
-     &                   NSPEC , MPART , NPART , NANG , NFRE , M10 , 
+     &                   NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                      INPUT/OUTPUT
      &                   SPEC , PART , PARTINFO ,
      &                   PEAKANG , PEAKFRE , FX, FY,
-     &                   MEANE , SPREAD , 
+     &                   MEANE , SPREAD ,
 !                      WORK SPACE
      &                   SUMX , SUMY , SUMXX , SUMYY ,
 !                      TABLES.

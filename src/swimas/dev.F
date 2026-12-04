@@ -1,7 +1,7 @@
-      SUBROUTINE DEV( 
+      SUBROUTINE DEV(
 !             DIMENSIONS
      &          NSPEC , MPART,
-     &          NPARTW, NPARTS , 
+     &          NPARTW, NPARTS ,
 !             INPUT
      &          NCORRELTAB, XKLOW, XKUP, XKCUTOFF,
      &          XMEANEW , XMEANANGW, XMEANFREW ,
@@ -10,16 +10,16 @@
      &          PKFRES, PARTINFOS,
      &          CONTROL,
 !             OUTPUT
-     &          ED,XKD,YKD) 
+     &          ED,XKD,YKD)
 
 !-------------------------------------------------------------------
 
 !     PURPOSE:
 !     --------
-!     COMPUTE DIFFERENCES BETWEEN WAM AND SAR MEAN ENERGY AND 
+!     COMPUTE DIFFERENCES BETWEEN WAM AND SAR MEAN ENERGY AND
 !     MEAN WAVE NUMBERS FOR OPTIMAL INTERPOLATION.
 !     SAR-WAM
-!     
+!
 !     AUTHOR:
 !     -------
 
@@ -38,8 +38,7 @@
       USE WAM_GENERAL_MODULE,  ONLY: G, ZPI
 
       USE WAM_FILE_MODULE,     ONLY: IU06
-        
-      USE WAM_MPI_MODULE,      ONLY: IRANK
+
 
 
 !     INTERFACE:
@@ -54,11 +53,11 @@
 !         MAXIMAL NUMBER OF PARTITIONINGS
      & NPARTW(NSPEC),NPARTS(NSPEC)
 !         NUMBER OF PARTITIONINGSIN WAM OR SAR SPECTRA
-      REAL 
+      REAL
      & XMEANEW(NSPEC,MPART),XMEANES(NSPEC,MPART),
 !         MEAN ENERGIES OF PARTITIONINGS
      & XMEANANGW(NSPEC,MPART),XMEANANGS(NSPEC,MPART),
-!         MEAN DIRECTIONS 
+!         MEAN DIRECTIONS
      & XMEANFREW(NSPEC,MPART),XMEANFRES(NSPEC,MPART)
 !         MEAN FREQUENCIES OF PARTITIONINGS
       REAL :: PKFREW(NSPEC,MPART),PKFRES(NSPEC,MPART)
@@ -67,23 +66,23 @@
 !                   INFORMATION FOR WINDSEA-SWELL:
 !                   WINDSEA (=1), MIXED (=2), OR SWELL (=0)
       REAL :: XKLOW(NSPEC), XKUP(NSPEC)
-!     LOWER AND UPPER SAR WAVE NUMBER. 
+!     LOWER AND UPPER SAR WAVE NUMBER.
       REAL :: XKCUTOFF(NSPEC)
 !     CUT OFF WAVE LENGHT FROM THE SAR INVERSION.
-      INTEGER 
+      INTEGER
      & NCORRELTAB(NSPEC,MPART)
 !         INDEX OF PARTITIONING MPART IN WAM SPECTRUM NSPEC
-!         CROSSASSIGNED TO PARTITIONING NCORRELTAB OF SAR 
+!         CROSSASSIGNED TO PARTITIONING NCORRELTAB OF SAR
 !         SPECTRUM NSPEC.
 
       LOGICAL CONTROL
 !         (INPUT) WRITE CONTROL MESSAGES ON UNIT 6 ?
 !         .TRUE. = YES , .FALSE. = NO
-      REAL   
+      REAL
      & ED(NSPEC,0:MPART),XKD(NSPEC,0:MPART),
      & YKD(NSPEC,0:MPART)
-!        DIFFERENCES IN ENERGY AND MEAN WAVE NUMBERS KX,KY 
-!        OF WAM AND SAR WAVE SYSTEMS AT DATA POINTS FOR SAR 
+!        DIFFERENCES IN ENERGY AND MEAN WAVE NUMBERS KX,KY
+!        OF WAM AND SAR WAVE SYSTEMS AT DATA POINTS FOR SAR
 !        PSRTITIONING INDEX MPART.
 
 !     VARIABLES:
@@ -92,7 +91,7 @@
       INTEGER JJPARTW, JJPARTS, JSPEC, IDSAR
 !             COUNTERS
       REAL :: COEF, AKA
-      REAL 
+      REAL
      & FWX(MPART,NSPEC), FWY(MPART,NSPEC),
 !        MEAN WAVE NUMBERS OF WAM PARTITIONINGS.
      & FSX(MPART,NSPEC), FSY(MPART,NSPEC)
@@ -133,7 +132,7 @@
 
 !     2. COMPUTES DEVIATIONS.
 !     -----------------------
-      DO JSPEC=1,NSPEC 
+      DO JSPEC=1,NSPEC
         DO JJPARTS = 0,MPART
           ED (JSPEC,JJPARTS) = 0.
           XKD(JSPEC,JJPARTS) = 0.
@@ -141,22 +140,22 @@
         END DO
       END DO
 
-      DO JSPEC=1,NSPEC 
+      DO JSPEC=1,NSPEC
         DO JJPARTW = 1,NPARTW(JSPEC)
           IDSAR=NCORRELTAB(JSPEC,JJPARTW)
           IF (IDSAR.NE.0) THEN
 
 !!!! take only innovation if swell in both systems
 !!!! and peak wave number less than cutoff wave number in SAR systems
-!!!! and peak wave number less than upper SAR wave number 
-!!!! and peak wave number greater than lower SAR wave number 
+!!!! and peak wave number less than upper SAR wave number
+!!!! and peak wave number greater than lower SAR wave number
 
 !à vérifier
 !!            IF( PARTINFOW(JSPEC,JJPARTW).EQ.0          .AND.
 !!     &          PARTINFOS(JSPEC,IDSAR).EQ.0            .AND.
 !!     &          AKAS(JSPEC,IDSAR).LT.XKCUTOFF(JSPEC)   .AND.
 !!     &          AKAS(JSPEC,IDSAR).LT.XKUP(JSPEC)       .AND.
-!!     &          AKAS(JSPEC,IDSAR).GT.XKLOW(JSPEC)   ) THEN 
+!!     &          AKAS(JSPEC,IDSAR).GT.XKLOW(JSPEC)   ) THEN
               ED(JSPEC,IDSAR)=
      &          XMEANES(JSPEC,IDSAR)-XMEANEW(JSPEC,JJPARTW)
               XKD(JSPEC,IDSAR)=

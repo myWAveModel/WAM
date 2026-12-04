@@ -9,7 +9,7 @@
 !*    PURPOSE.
 !     --------
 !     TO CHANGE THE DIMENSIONS OF THE ALLOCATABLE ARRAYS
-!     WITHOUT LOSING THE INFORMATION ALREADY CONTAINED IN THE ARRAY. 
+!     WITHOUT LOSING THE INFORMATION ALREADY CONTAINED IN THE ARRAY.
 
 !**   INTERFACE.
 !     ----------
@@ -41,6 +41,8 @@
 
 
 ! ----------------------------------------------------------------------
+      USE WAM_GENERAL_MODULE, ONLY : ABORT1
+
       IMPLICIT NONE
 
       INTEGER :: ISPECS, ISPECE
@@ -53,7 +55,7 @@
 !     NEW DIMENSION
 
       DEL = 10
-      NEWMGAP = MGAP + DEL 
+      NEWMGAP = MGAP + DEL
 
       WRITE(IU06,*)' ************************************************'
       WRITE(IU06,*)' * THE DIMENSION OF ALLOCATABLES ARRAYS IN      *'
@@ -62,16 +64,17 @@
       WRITE(IU06,*)' * OLD MGAP= ',MGAP
       WRITE(IU06,*)' * NEW MGAP= ',NEWMGAP
       WRITE(IU06,*)' ************************************************'
-      CALL FLUSH(IU06)
+      FLUSH (IU06)
 
       IF(NEWMGAP.GT.NFRE*NANG+DEL) THEN
         WRITE(IU06,*)' ****************************************'
-        WRITE(IU06,*)' PROBLEM WITH RESIZING GAP ARRAYS ' 
+        WRITE(IU06,*)' PROBLEM WITH RESIZING GAP ARRAYS '
         WRITE(IU06,*)' THE REQUESTED SIZE IS LARGER THEN THE'
-        WRITE(IU06,*)' NUMBER OF SPECTRAL COMPONENTS.' 
+        WRITE(IU06,*)' NUMBER OF SPECTRAL COMPONENTS.'
         WRITE(IU06,*)' THE PROGRAM WILL ABORT.'
         WRITE(IU06,*)' ****************************************'
-        CALL ABORT    !RUMEYSA - 22.06.25 - added from part_mf - abort1 -> abort
+        !RUMEYSA - 22.06.25 - added from part_mf - abort1 -> abort
+        CALL ABORT1
       ENDIF
 
 !     DO THE SWITCH:
@@ -140,7 +143,7 @@
 
       IF(ITEST.GT.0) THEN
         WRITE(IU06,*)' CALL TO RESIZE_GAP_ARRAY COMPLETE '
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
       ENDIF
 
       RETURN

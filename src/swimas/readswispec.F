@@ -1,6 +1,6 @@
-	subroutine readswispec (iu90,file90,lnodata,dtg)
+      subroutine readswispec (iu90,file90,lnodata,dtg)
 !-------------------------------------------------------------!
-!	        read observed spectra file                    !
+!               read observed spectra file                    !
 !                                                             !
 !                                                             !
 !                          ***                                !
@@ -19,24 +19,24 @@
      &                                   XKUP,  XKCUTOFF, USAR, RA, CUT,
      &                                   NVI
 
-      USE WAM_MPI_MODULE,         ONLY: IRANK
 
-      USE WAM_TABLES_MODULE,      ONLY : FLMINFR,FLMIN
+      USE WAM_TABLES_MODULE,      ONLY : FLMINFR
 
       USE WAM_FRE_DIR_MODULE,     ONLY : NANG => KL, NFRE => ML
 
 
-      USE WAM_GENERAL_MODULE,     ONLY : PI, DEG, OPEN_FILE, ABORT1,
+      USE WAM_GENERAL_MODULE,     ONLY : OPEN_FILE, ABORT1,
      &                                   INCDATE
- 
-      USE WAM_TIMOPT_MODULE,      ONLY : CDTPRO     
+
+      USE WAM_TIMOPT_MODULE,      ONLY : CDTPRO
 
       USE WAM_FILE_MODULE,        ONLY : IU06
 
-      USE WAM_ASSI_SET_UP_MODULE, ONLY : CDTSPS, IDELSPE, IU80, FILE80
+      USE WAM_ASSI_SET_UP_MODULE, ONLY : IDELSPE
 
 
       implicit none
+      EXTERNAL :: PEAKFR_SAR
 
       INTEGER :: inunit
       INTEGER :: ISPEC, ISS, IC, IANG, IFRE
@@ -78,7 +78,7 @@
         DO IANG=1,NANG
           DO IFRE=1,NFRE
             DO ISS=0,NSPEC
-            SPEC(ISS,IANG,IFRE,IC) = 0.25*FLMINFR(1,IFRE) 
+            SPEC(ISS,IANG,IFRE,IC) = 0.25*FLMINFR(1,IFRE)
             ENDDO
           ENDDO
         ENDDO
@@ -104,18 +104,18 @@
       DO WHILE (CDATESS.LE.CENDDTSS)
 
         yoname = TRIM(FILE90) // TRIM(cdatess)
-	WRITE(IU06,*) 'FILE WILL BE READ ', CDATESS
+      WRITE(IU06,*) 'FILE WILL BE READ ', CDATESS
 
 
         ifail = 0
         call open_file (iu06,iu90,file90,cdatess,'OLD',ifail,
      &                                  forma='formatted')
-      
+
         rewind(iu90)
 !        write(*,*)'ifail', ifail
         IF (IFAIL.NE.0) THEN
-	   CALL INCDATE (CDATESS, 1800)     ! 0.5 hour increment
-	   CYCLE
+         CALL INCDATE (CDATESS, 1800)     ! 0.5 hour increment
+         CYCLE
 !          CALL ABORT1
         ENDIF
 
@@ -125,20 +125,20 @@
         do ifre=1,nfre
           read(iu90,*) (spec(ispec,iang,ifre,2), iang=1,nang)
         end do
-        
+
         ispec = ispec + 1
         if (ispec > nspec) goto 20
         goto 10
    20 continue
-	close(iu90)
-	call incdate(cdatess, 1800)        ! 0.5 hour increment
+      close(iu90)
+      call incdate(cdatess, 1800)        ! 0.5 hour increment
       ENDDO
 
 
-      write(*,*) 'Number of spectra read = ', NSPEC	      
+      write(*,*) 'Number of spectra read = ', NSPEC
       write(*,*) 'min_max_val_obs: ',         minval(spec), maxval(spec)
 
- 
+
 
       if (nspec.eq.0) lnodata=.true.
 

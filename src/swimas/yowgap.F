@@ -6,19 +6,19 @@
 
       INTEGER :: MGAP
 
-      INTEGER, ALLOCATABLE :: LANG(:,:) 
-      INTEGER, ALLOCATABLE :: HANG(:,:) 
-      INTEGER, ALLOCATABLE :: LFRE(:,:) 
-      INTEGER, ALLOCATABLE :: HFRE(:,:) 
+      INTEGER, ALLOCATABLE :: LANG(:,:)
+      INTEGER, ALLOCATABLE :: HANG(:,:)
+      INTEGER, ALLOCATABLE :: LFRE(:,:)
+      INTEGER, ALLOCATABLE :: HFRE(:,:)
 
       LOGICAL, ALLOCATABLE :: EQUIGAP(:,:,:)
 
-!     VARIABLE   TYPE     PURPOSE                                  
-!     --------   ----     -------                                  
+!     VARIABLE   TYPE     PURPOSE
+!     --------   ----     -------
 !     *GAPVAL*   REAL     VALUE GIVEN TO SPECTRAL TO TAG THEM AS GAPS
 !     *MGAP*     INTEGER  MAXIMUM NUMBER OF GAPS IN THE TRANSFORMED
 !                         SPECTRA.
-!     *LANG*     INTEGER  LOWER LEFT AND UPPER RIGHT CORNER OF A GAP.  
+!     *LANG*     INTEGER  LOWER LEFT AND UPPER RIGHT CORNER OF A GAP.
 !     *HANG*     INTEGER  LOWER LEFT AND UPPER RIGHT CORNER OF A GAP.
 !     *LFRE*     INTEGER  LOWER LEFT AND UPPER RIGHT CORNER OF A GAP.
 !     *HFRE*     INTEGER  LOWER LEFT AND UPPER RIGHT CORNER OF A GAP.

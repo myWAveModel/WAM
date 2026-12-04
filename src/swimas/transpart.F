@@ -1,16 +1,16 @@
-      SUBROUTINE TRANSPART( 
+      SUBROUTINE TRANSPART(
 !                    DIMENSIONS
      &                 NSPEC , MPART , NPARTW ,NANG , NFRE , M10 ,
 !                    INPUT/OUTPUT
-     &                 SPECW , NW1D, 
+     &                 SPECW , NW1D,
 !                    WORK SPACE
-     &                 SPECT , 
+     &                 SPECT ,
 !                    INPUT
      &                 PARTW ,CORRELTAW ,MEANWE,MEANWANG,MEANWFRE,
      &                 MEANSE , MEANSANG , MEANSFRE ,
      &                 FRATIO,
 !                    OUTPUT
-     &                 ADJUST , INTROTATE , FRACROTATE , 
+     &                 ADJUST , INTROTATE , FRACROTATE ,
      &                 STRETCH , INTLOGSTRETCH ,
      &                 COPO , COPODIFF  )
 
@@ -19,8 +19,8 @@
 !     PURPOSE:
 !     --------
 
-!     TRANSFORMS PARTITIONINGS OF WAM FIRST GUESS SPECTRA TO 
-!     MATCH THE MEAN VALUES TO THE PARTITIONINGS OF THE SAR 
+!     TRANSFORMS PARTITIONINGS OF WAM FIRST GUESS SPECTRA TO
+!     MATCH THE MEAN VALUES TO THE PARTITIONINGS OF THE SAR
 !     RETRIEVED SPECTRA
 
 !     S. HASSELMANN, MPI HAMBURG, 1993.
@@ -32,15 +32,14 @@
 !     --------
 
       USE WAM_MPI_MODULE,       ONLY : IJS => NSTART, IJL => NEND,
-     &                                 NSUP, NINF,IRANK 
+     &                                 NSUP, NINF,IRANK
 
-      USE YOWGAP,               ONLY : GAPVAL 
+      USE YOWGAP,               ONLY : GAPVAL
 
-      USE WAM_FRE_DIR_MODULE,   ONLY : DELTH 
+      USE WAM_FRE_DIR_MODULE,   ONLY : DELTH
 
-      USE WAM_FILE_MODULE,      ONLY : IU06
 
-      USE WAM_MODEL_MODULE,     ONLY : FL3 
+      USE WAM_MODEL_MODULE,     ONLY : FL3
 !-------------------------------------------------------------------
 
       IMPLICIT NONE
@@ -50,15 +49,15 @@
 
       INTEGER NSPEC, MPART, NPARTW(NSPEC), NANG, NFRE, M10
 !                   DIMENSIONS.
-      REAL SPECW(0:NSPEC,NANG,NFRE), 
+      REAL SPECW(0:NSPEC,NANG,NFRE),
      &     SPECT(NSPEC,NANG,NFRE)
-!                   WAM SPECTRM BEFORE AND AFTER CORRECTION 
+!                   WAM SPECTRM BEFORE AND AFTER CORRECTION
 !                   AND WORK SPACE.
 
       INTEGER :: NW1D(NINF-1:NSUP,1)
 
       INTEGER PARTW(NSPEC,NANG,NFRE)
-!                   ASSIGNMENT OF A PARTITIONING NUMBER TO EACH 
+!                   ASSIGNMENT OF A PARTITIONING NUMBER TO EACH
 !                   DIRECTIONAL-FREQUENCY BIN.
       INTEGER CORRELTAW(NSPEC,MPART)
 !                   CROSSASSIGNMENT OF WAM PARTITIONINGS TO SAR
@@ -67,7 +66,7 @@
      &     MEANWANG(NSPEC,MPART),
      &     MEANWFRE(NSPEC,MPART),
      &     MEANSE(NSPEC,MPART),
-     &     MEANSANG(NSPEC,MPART), 
+     &     MEANSANG(NSPEC,MPART),
      &     MEANSFRE(NSPEC,MPART)
 !                   MEAN VALUES FOR WAM AND SAR PARTITIONINGS.
       REAL ADJUST(NSPEC,MPART)
@@ -81,12 +80,12 @@
       INTEGER INTLOGSTRETCH(NSPEC,MPART)
 !                   FREQUENCY TRANSFORMATION PARAMETER(GRID)
       REAL COPO(NFRE), COPODIFF(NFRE)
-      REAL FRATIO 
+      REAL FRATIO
 
 !     LOCAL VARIABLES:
 !     ----------------
 
-      INTEGER ISPEC, IPARTW, IPARTS, IANG, IFRE, JP, JBL, J, K
+      INTEGER ISPEC, IPARTW, IPARTS, IANG, IFRE, JP, JBL
 !                    LOOP INDICES.
       INTEGER JANG, JANGP1, JFRE, JFREP1
 !                    GRIDPOINT INDICES AFTER INTERPOLATED
@@ -94,7 +93,7 @@
       REAL AANG, BANG, AFRE, BFRE
 !                    FOR INTERPOLATION
       REAL ROTATE
-!                    THE NUMBER OF GRIDPOINTS THE PARTITIONING 
+!                    THE NUMBER OF GRIDPOINTS THE PARTITIONING
 !                    MUST BE ROTATED
       REAL LOGCO, ENERGY, STRETCHFAC
 
@@ -104,9 +103,9 @@
 !     ---------------
 
       LOGCO = LOG(FRATIO)
-      COPO(1) = FRATIO 
+      COPO(1) = FRATIO
       DO IFRE = 2,M10
-        COPO(IFRE) = COPO(IFRE-1) * FRATIO 
+        COPO(IFRE) = COPO(IFRE-1) * FRATIO
         COPODIFF(IFRE) = COPO(IFRE) - COPO(IFRE-1)
       END DO
 
@@ -150,7 +149,7 @@
 
       JBL=1
       DO JANG = 1,NANG
-        DO JFRE = 1,M10 
+        DO JFRE = 1,M10
           DO JP = IJS(IRANK),IJL(IRANK)
             IF(NW1D(JP,JBL).GT.0) THEN
               SPECW(NW1D(JP,JBL),JANG,JFRE)=FL3(JP,JANG,JFRE)
@@ -170,7 +169,7 @@
       DO IANG = 1,NANG
         DO IFRE = 1,M10
           DO ISPEC = 1,NSPEC
-            IPARTW = PARTW(ISPEC,IANG,IFRE)           
+            IPARTW = PARTW(ISPEC,IANG,IFRE)
             JANG = IANG + INTROTATE(ISPEC,IPARTW)
             IF( JANG.GT.NANG ) JANG = JANG - NANG
             IF( JANG.LT.1 ) JANG = JANG + NANG
@@ -196,22 +195,22 @@
               AANG = 1 - BANG
               AFRE = ( COPO(JFREP1)
      &            - COPO(IFRE) * STRETCHFAC )
-     &            / COPODIFF(JFREP1)    
+     &            / COPODIFF(JFREP1)
               BFRE = 1 - AFRE
               ENERGY = SPECW(ISPEC,IANG,IFRE) * ADJUST(ISPEC,IPARTW)
               SPECT(ISPEC,JANG  ,JFRE  )
      &            = SPECT(ISPEC,JANG  ,JFRE  ) +
-     &                   ENERGY * AANG * AFRE 
+     &                   ENERGY * AANG * AFRE
               SPECT(ISPEC,JANG  ,JFREP1)
      &            = SPECT(ISPEC,JANG  ,JFREP1) +
-     &                   ENERGY * AANG * BFRE 
-              SPECT(ISPEC,JANGP1,JFRE  ) 
+     &                   ENERGY * AANG * BFRE
+              SPECT(ISPEC,JANGP1,JFRE  )
      &            = SPECT(ISPEC,JANGP1,JFRE  ) +
-     &                   ENERGY * BANG * AFRE 
-              SPECT(ISPEC,JANGP1,JFREP1) 
+     &                   ENERGY * BANG * AFRE
+              SPECT(ISPEC,JANGP1,JFREP1)
      &            =  SPECT(ISPEC,JANGP1,JFREP1) +
-     &                   ENERGY * BANG * BFRE 
-            END IF 
+     &                   ENERGY * BANG * BFRE
+            END IF
           END DO
         END DO
       END DO

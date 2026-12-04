@@ -15,18 +15,16 @@
 !                                                    !
 ! ---------------------------------------------------!
 
-      USE WAM_MPI_MODULE,      ONLY : IRANK
-      USE WAM_GENERAL_MODULE,  ONLY : PI, DEG, OPEN_FILE, ABORT1,
+      USE WAM_GENERAL_MODULE,  ONLY : OPEN_FILE, ABORT1,
      &                                INCDATE
       USE WAM_FILE_MODULE,     ONLY : IU06
-      USE YOWSARAS ,           ONLY : NSPEC, SPEC, LAT, LONG, XKLOW,
-     &                                XKUP, XKCUTOFF, USAR, RA, CUT, NVI
+      USE YOWSARAS ,           ONLY : NSPEC
       USE WAM_TIMOPT_MODULE,   ONLY : CDTPRO
-      USE WAM_FRE_DIR_MODULE,  ONLY : ML, KL
-      USE WAM_ASSI_SET_UP_MODULE, ONLY : CDTSPS, CDATSE, IDELSPE
+      USE WAM_FRE_DIR_MODULE,  ONLY : ML
+      USE WAM_ASSI_SET_UP_MODULE, ONLY : IDELSPE
 
       IMPLICIT NONE
-      
+
       INTEGER       :: INUNIT, IFAIL , ISPECX, I
       CHARACTER*200 :: YONAME
       INTEGER       :: IU90
@@ -49,9 +47,9 @@
 
       nspec = 0
       cdates = cbegindts
-      
+
       file_loop: do
-      
+
         if (cdates.gt.cenddts) exit file_loop
 
         inunit = iu90
@@ -59,37 +57,39 @@
 
         call open_file (iu06,iu90,file90,cdates,'OLD',ifail,
      &                                  forma='formatted')
-     
+
         if(ifail.ne.0) then
            write(iu06,*) 'NO SPECTRAL FILE FOR ', CDATES
-           call incdate (cdates,1800)                   ! 0.5 hour increment
+           ! 0.5 hour increment
+           call incdate (cdates,1800)
            cycle file_loop
 !          call abort1
         endif
         write(iu06,*) 'SPECTRAL FILE EXISTS FOR ', CDATES
-        
 
-        ispecx = 0 
+
+        ispecx = 0
         numspec: do
            read(iu90, '(A)',iostat = ifail) line
 
            if (ifail.ne.0) exit numspec
 
            ispecx = ispecx +1
-         
+
            do i = 1,ml
 
              read(iu90, '(A)', iostat = ifail) line
-	     if (ifail.ne.0) exit
-  
+           if (ifail.ne.0) exit
+
            enddo
         enddo numspec
 
-        nspec = nspec + ispecx 
+        nspec = nspec + ispecx
         write(iu06,*) 'SPECTRA IN FILE ', ispecx
-        
+
         close(iu90)
-        call incdate (cdates,1800)                      ! 0.5 hour increment
+        ! 0.5 hour increment
+        call incdate (cdates,1800)
 
       end do file_loop
 

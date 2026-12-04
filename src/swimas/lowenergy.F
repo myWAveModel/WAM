@@ -1,9 +1,9 @@
-      SUBROUTINE LOWENERGY( 
+      SUBROUTINE LOWENERGY(
 !                 DIMENSIONS
      &              NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                 INPUT/OUTPUT
      &              SPEC , PART , PARTINFO , PEAKANG , PEAKFRE , FX, FY,
-     &              LOWEST, MEANE, SPREAD , 
+     &              LOWEST, MEANE, SPREAD ,
 !                 WORK SPACE.
      &              SUMX , SUMY , SUMXX , SUMYY ,
 !                 INPUT TABLE
@@ -25,6 +25,7 @@
 !---------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: DOCOMBINE
 
 !     INTERFACE:
 !     ----------
@@ -85,17 +86,17 @@
                 END IF
               END IF
             END DO
-!           SECOND: COMBINE 
+!           SECOND: COMBINE
             IF( KPART.NE.0 )THEN
-              CALL DOCOMBINE( 
+              CALL DOCOMBINE(
 !                    DIMENSIONS
      &                 IPART , KPART , ISPEC ,
-     &                 NSPEC , MPART , NPART , NANG , NFRE , M10 , 
+     &                 NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                    INPUT/OUTPUT
      &                 SPEC , PART , PARTINFO ,
      &                 PEAKANG , PEAKFRE , FX, FY,
-     &                 MEANE , SPREAD , 
-!                    WORK SPACE 
+     &                 MEANE , SPREAD ,
+!                    WORK SPACE
      &                 SUMX , SUMY , SUMXX , SUMYY ,
 !                    INPUT TABLE
      &                 FR , CONTROL, IU06 )

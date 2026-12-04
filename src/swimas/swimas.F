@@ -14,10 +14,10 @@
 
 !**   INTERFACE
 !     ---------
- 
+
 !      EXTERNALS.
 !      ----------
- 
+
 !     CORREL     - CROSSASSIGNMENT OF WAM AND SAR PARTITIONINGS AND
 !                  COMBINING OF SAR PARTITIONINGS IF DISTANCE TO
 !                  WAM PARTITIONINGS IS SMALL.
@@ -105,7 +105,7 @@
 
 !      REFERENCES.
 !      -----------
- 
+
 !      S Hasselmann, P Lionello, K. Hasselmann, 1997:
 !        An optimum interpolation scheme for the assimilation of
 !        spectral wave data. J. Geophys. Res.,102, C7 15823-15836.
@@ -122,32 +122,29 @@
      &                                   NW1D     ,NTOSIW1D ,NSIW1D   ,
      &                                   SPECW    ,DIST     ,UW10     ,
      &                                   USW      ,THWW     ,COSSARLAT,
-     &                                   SINSARLAT,USAR     , RA      , 
-     &                                   CUT     ,NVI 
+     &                                   SINSARLAT,USAR     , RA      ,
+     &                                   CUT     ,NVI
 
       USE YOWMESPAS,              ONLY : LMESSPASS
 
-      USE WAM_ASSI_SET_UP_MODULE, ONLY : SARCORDIA, MPARTSW, LOWEST,
+      USE WAM_ASSI_SET_UP_MODULE, ONLY : MPARTSW, LOWEST,
      &                                   ALEVEL, FCUT, IU90, FILE90,
      &                                   CDTSPS, CDATSE, IDELSPE,
      &                                   IASSI_SPECTRA
 
-      USE WAM_FRE_DIR_MODULE,     ONLY : FR, DFIM, TH, COSTH, SINTH,
+      USE WAM_FRE_DIR_MODULE,     ONLY : FR, TH, COSTH, SINTH,
      &                                   FRATIO => CO, NANG => KL,
-     &                                   NFRE => ML 
-      
-      USE WAM_GRID_MODULE,        ONLY : IXLG, KXLT, AMOWEP,
-     &                                   AMOSOP, AMOEAP, AMONOP, XDELLA, 
-     &                                   XDELLO, NGX => NX, NGY => NY    
-            
-      USE WAM_MPI_MODULE,         ONLY : IRANK,localcomm,NBLO =>PETOTAL,
-     &                                   IJS => NIJS, IJL => NIJL 
+     &                                   NFRE => ML
 
-      USE WAM_GENERAL_MODULE,     ONLY : G, PI, ZPI, RAD, DEG,
+      USE WAM_GRID_MODULE,        ONLY : XDELLA
+
+      USE WAM_MPI_MODULE,         ONLY : IRANK,localcomm
+
+      USE WAM_GENERAL_MODULE,     ONLY : RAD,
      &                                   INCDATE
 
       USE WAM_FILE_MODULE,        ONLY : IU06, ITEST
-     
+
       USE WAM_TIMOPT_MODULE,      ONLY : CDTPRO
 
       USE WAM_COORDINATE_MODULE
@@ -156,9 +153,12 @@
 
 !     VARIABLES:
 !     ----------
- 
+
       IMPLICIT NONE
-      INTEGER :: IU11,IU12,IU13, IU14, IY, II
+      EXTERNAL :: CROSSAS, CROSSW, DEV, GETWSPEC, GSTATS, MERGESARCOR,
+     &            MNINTW, NUMOFOBSERVATIONS, OPTINT_SWIM, READSWISPEC,
+     &            REARRNGSAR, SWELLSEP, TUSTREAS
+      INTEGER :: IU11,IU12,IU13, IU14
       INTEGER, ALLOCATABLE :: PART(:,:,:,:)
 !                   TO SPEC CORRESPONDING ARRAY OF PARTITIONING
 !                   INFORMATION PART(ISPEC,IANG,IFRE) =: P MEANS,
@@ -177,13 +177,13 @@
 !                   ARE COMBINED WITH NEXT WAVE SYSTEM.
 !
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: MEANE, MEANANG, MEANFRE,
-     &                                       PKFRE 
+     &                                       PKFRE
 !                   MEAN ENERGY,MEAN DIRECTION, MEAN FREQUENCY FOR
 !                   ALL PARTITIONIGS AND ALL SPECTRA. LAST INDEX
 !                   DENOTES WAM IF EQUAL TO 1 AND SAR IF EQUAL TO 2.
       REAL :: TH0 ! FIRST DIRECTION IN WAM SPECTRUM.
       REAL :: FRE1 !LOWEST FREQUENCY.
-      REAL :: DISMIN !, FCUT, ALEVEL !RUMEYSA 
+      REAL :: DISMIN !, FCUT, ALEVEL !RUMEYSA
 !                   FACTOR FOR THREHHOLD CHECK, AND MINIMUM
 !                   DISTANCE BETWEEN TWO WAVE SYSTEMS IN K-SPACE
 !                   FOR COMBINING SAR PEAKS.
@@ -194,7 +194,7 @@
      &      LODBG
 !     FLAGS TO OUTPUT ON UNIT 6
 
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: EA, XFREA, XANGA 
+      REAL, ALLOCATABLE, DIMENSION(:,:) :: EA, XFREA, XANGA
 !         ANALYSED MEAN PARAMETERS.
 
       REAL, ALLOCATABLE, DIMENSION(:) :: MEANTE, MEANTEU, MEANTANG,
@@ -207,7 +207,7 @@
       INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: NIPARTW
 
       REAL, ALLOCATABLE, DIMENSION(:,:) :: XMEANEW, XMEANANGW,XMEANFREW,
-     &                                     PKFREW, EW, XKW, YKW 
+     &                                     PKFREW, EW, XKW, YKW
 !         CHARACTERISTIC PARAMETERS (ENERGY,WAVE NUMBERS) OF WAM
 !         FIRST GUESS SPECTRA.
 
@@ -227,16 +227,15 @@
 !     NUMBER OF PARTIONING IN SAR-SPECTRUM JPSIW INFLUENCING
 !     PARTIONING NPARTW OF FIRST GUESS SPECTRUM NSPECW.
 
-      INTEGER :: ierr, i
+      INTEGER :: ierr
 
       REAL (KIND=KIND_D) :: XDELLA_REAL
 
-      INTEGER :: J, K
 !--------------------------------------------------------------------
 
       CALL MPI_BARRIER(localcomm, IERR)
 
-      XDELLA_REAL = XDELLA 
+      XDELLA_REAL = XDELLA
       XDELLA_REAL = DBLE(XDELLA_REAL)/M_DEGREE_R
 
       CALL GSTATS(1883,0)
@@ -274,19 +273,19 @@
       IF(LCONTROL)
      &  WRITE(IU06,*)'-----------READ SAR SPECTRA BEGINS------------'
 
-      IREAD=1 
+      IREAD=1
 
       IF(LCONTROL) THEN
         WRITE(IU06,*)'---- COUNTING THE OBSERVATIONS BEGINS --------'
-      ENDIF 
-     
+      ENDIF
+
       IF((LMESSPASS.AND.IRANK.EQ.IREAD).OR.(.NOT.LMESSPASS)) THEN
         CALL NUMOFOBSERVATIONS(IU90, FILE90)
-      ENDIF 
+      ENDIF
 
       IF(LCONTROL) THEN
         WRITE(IU06,*)'---- COUNTING THE OBSERVATIONS DONE --------'
-      ENDIF 
+      ENDIF
 
 !     Broadcasting size of arrys that will be read in readswispec
       IF(LMESSPASS) THEN
@@ -298,27 +297,27 @@
      &                  ierr)
       ENDIF
 
-      
+
       IF (NSPEC.EQ.0) THEN
-        WRITE(IU06,*) '---- NO SATELLITE DATA FOR THIS TIME STEP ---' 
+        WRITE(IU06,*) '---- NO SATELLITE DATA FOR THIS TIME STEP ---'
         GOTO 5000  ! THERE IS NO OBS FOR THIS TIME STEP
       ENDIF
 
       IF((LMESSPASS.AND.IRANK.EQ.IREAD).OR.(.NOT.LMESSPASS)) THEN
         CALL READSWISPEC(IU90,FILE90,LNODATA,DATESAR)
       ENDIF
- 
+
       IF(LCONTROL) THEN
         WRITE(IU06,*)'-----------READ SAR SPECTRA DONE------------'
         WRITE(IU06,*)' '
       ENDIF
 
 !     BROADCAST INPUT SAR TO ALL PE'S
-!     No attempt is yet made to distribute them per PE's (ie by only 
+!     No attempt is yet made to distribute them per PE's (ie by only
 !     providing what each PE needs)
 
        IF (IRANK.NE.IREAD) THEN
-          IF (.NOT. ALLOCATED(SPEC)) ALLOCATE(SPEC(0:NSPEC, NANG, 
+          IF (.NOT. ALLOCATED(SPEC)) ALLOCATE(SPEC(0:NSPEC, NANG,
      &                                        NFRE, 2))
           IF (.NOT.ALLOCATED(LONG)) ALLOCATE(LONG(NSPEC,2))
           IF (.NOT.ALLOCATED(LAT))  ALLOCATE(LAT(NSPEC,2))
@@ -330,17 +329,17 @@
           IF (.NOT.ALLOCATED(XKUP)) ALLOCATE(XKUP(NSPEC))
           IF (.NOT.ALLOCATED(XKCUTOFF)) ALLOCATE(XKCUTOFF(NSPEC))
        ENDIF
-           
+
       IF(LMESSPASS) THEN
         IF(LCONTROL)
      &  WRITE(IU06,*)'----------BROADCAST SAR SPECTRA BEGINS-----------'
         CALL MPI_BCAST(SPEC,(NSPEC+1)*NANG*NFRE*2,MPI_REAL,IREAD-1,
      &            localcomm, ierr)
         CALL MPI_BCAST(LONG,NSPEC*2,MPI_REAL, IREAD-1, localcomm, ierr)
- 
+
         CALL MPI_BCAST(LAT, NSPEC*2,MPI_REAL, IREAD-1, localcomm, ierr)
 
-        CALL MPI_BCAST(LNODATA, 1,  MPI_LOGICAL, IREAD-1, localcomm, 
+        CALL MPI_BCAST(LNODATA, 1,  MPI_LOGICAL, IREAD-1, localcomm,
      &            ierr)
         CALL MPI_BCAST(DATESAR, 12, MPI_CHARACTER, IREAD-1,
      &            localcomm, ierr)
@@ -353,7 +352,7 @@
         CALL MPI_BCAST(NVI,  NSPEC,  MPI_REAL, IREAD-1, localcomm, ierr)
 
         CALL MPI_BCAST(XKLOW, NSPEC, MPI_REAL, IREAD-1, localcomm, ierr)
-        
+
         CALL MPI_BCAST(XKUP, NSPEC, MPI_REAL, IREAD-1, localcomm, ierr)
 
         CALL MPI_BCAST(XKCUTOFF, NSPEC, MPI_REAL, IREAD-1, localcomm,
@@ -364,7 +363,7 @@
           WRITE(IU06,*)' '
         ENDIF
       ENDIF
-            
+
       IF(LNODATA) GOTO 5000
 
 !     ROTATE INVERTED SAR SPECTRA TO THE FIRST DIRECTION OF WAM (TH0)
@@ -482,7 +481,7 @@ c$$$      ENDIF
       IF(LCONTROL) THEN
         WRITE(IU06,*)'----------CROSSAS DONE -----------------------'
         WRITE(IU06,*)' '
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
       ENDIF
 
 !     1.6 COMPUTE DEVIATION BETWEEN MEAN VALUES OF PARTITIONINGS OF
@@ -509,7 +508,7 @@ c$$$      ENDIF
       IF(LCONTROL) THEN
         WRITE(IU06,*)'----------DEV DONE -------------------------'
         WRITE(IU06,*)' '
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
       ENDIF
 
 !------------------------------------------------------------------
@@ -527,17 +526,17 @@ c$$$      ENDIF
       CALL GETWSPEC
 
       IF(LCONTROL) THEN
-        WRITE(IU06,*)'-------GETWSPEC DONE ----------------------- ' 
-        CALL FLUSH(IU06)
+        WRITE(IU06,*)'-------GETWSPEC DONE ----------------------- '
+        FLUSH (IU06)
       ENDIF
 
       IF(NSPECW.LE.0) THEN
         WRITE(IU06,*)' '
         WRITE(IU06,*)' !!! NO SAR DATA INFLUENCING THIS PE        !!! '
         WRITE(IU06,*)' !!! NO NEED OF SAR ASSIMILATION ON THIS PE !!! '
-        WRITE(IU06,*)' !!! IRANK = ',IRANK 
+        WRITE(IU06,*)' !!! IRANK = ',IRANK
         WRITE(IU06,*)' '
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
         GOTO 4000
       ENDIF
 
@@ -608,7 +607,7 @@ c$$$      ENDIF
       IF(LCONTROL) THEN
         WRITE(IU06,*)'-------PARTITIONING OF WAM SPECTRA ENDS ----'
         WRITE(IU06,*)' '
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
       ENDIF
 
 !    2.3 CROSSASSIGN WAM PARTITIONINGS AND SAR RETRIEVED
@@ -637,7 +636,7 @@ c$$$      ENDIF
 
       IF(LCONTROL) THEN
         WRITE(IU06,*)'------ OPTINT BEGINS ---------------------------'
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
       ENDIF
 
       CALL OPTINT_SWIM(
@@ -655,7 +654,7 @@ c$$$      ENDIF
       IF(LCONTROL) THEN
         WRITE(IU06,*)'------ OPTINT ENDS ---------------------------'
         WRITE(IU06,*)' '
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
       ENDIF
 
 
@@ -684,7 +683,7 @@ c$$$      ENDIF
 
       IF(LCONTROL) THEN
         WRITE(IU06,*)'---------------TUSTREAS ENDS-----------------'
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
       ENDIF
 
 
@@ -775,12 +774,12 @@ c$$$      ENDIF
       CALL INCDATE (CDTSPS, IDELSPE)
 
       IF (CDTSPS.GT.CDATSE) THEN
-         IASSI_SPECTRA = 0                            
+         IASSI_SPECTRA = 0
          WRITE(IU06,*)'END OF SPECTRAL ASSIMILATION FOR THIS MODEL RUN'
       ELSE
          WRITE(IU06,*)'------------------------------------------------'
          WRITE(IU06,*)''
-         WRITE(IU06,*)'END OF SPECTRAL ASSIMILATION AT ', CDTPRO 
+         WRITE(IU06,*)'END OF SPECTRAL ASSIMILATION AT ', CDTPRO
          WRITE(IU06,*)'NEXT SPECTRAL ASSIMILATION AT ',CDTSPS
          WRITE(IU06,*)''
          WRITE(IU06,*)'------------------------------------------------'
@@ -788,7 +787,7 @@ c$$$      ENDIF
       WRITE (IU06,*) ' '
 
       WRITE(IU06,*) '  SWIMAS ENDS NORMALLY'
-      CALL FLUSH(IU06)
+      FLUSH (IU06)
 
       CALL GSTATS(1883,1)
 

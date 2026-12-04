@@ -17,7 +17,7 @@
 
 !     INTERFACE:
 !     ----------
-!     
+!
       INTEGER NSPEC, MPART, NPART(NSPEC), NANG, NFRE
 !                  DIMENSIONS.
       REAL SPEC(0:NSPEC,NANG,NFRE)
@@ -40,7 +40,7 @@
       DO ISPEC = 1,NSPEC
         DO IPART = 1,NPART(ISPEC)-1
           DO JPART = IPART+1,NPART(ISPEC)
-            DO WHILE( 
+            DO WHILE(
      &          ((ABS(PEAKANG(ISPEC,IPART)-PEAKANG(ISPEC,JPART)).EQ.1
      &          .OR.ABS(PEAKANG(ISPEC,IPART)-PEAKANG(ISPEC,JPART))
      &          .EQ.NANG-1)

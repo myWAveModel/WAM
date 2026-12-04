@@ -30,7 +30,7 @@
 !     THE SAR DATA ERROR CORRELATION MATRIX IS COMPUTED FROM AN INVERSE
 !     EXPONENTIAL DISTANCE BETWEEN THE CORRELATED POINTS.
 !     THE MODEL ERROR CORRELATION MATRIX IS ASSUMED TO BE THE IDENTITY
-!     MATRIX. 
+!     MATRIX.
 
 !**********************************************************************
 
@@ -39,15 +39,14 @@
       USE YOWSARAS,           ONLY: NSPECW   ,JPSIW    ,NSPEC    ,
      &                              MAXMPART ,LONG     ,LAT      ,
      &                              COSSARLAT,SINSARLAT,NTOSIW1D ,
-     &                              NSIW1D   ,SPECW    ,DIST
+     &                              NSIW1D   ,DIST
 
       USE WAM_FRE_DIR_MODULE, ONLY: NANG => KL, NFRE => ML
-               
+
       USE WAM_GENERAL_MODULE, ONLY: G, ZPI, R, RAD
 
       USE WAM_FILE_MODULE,    ONLY: IU06
-   
-      USE WAM_MPI_MODULE,     ONLY: IRANK
+
 
       USE WAM_ASSI_SET_UP_MODULE, ONLY: SARCORDIA, MPARTSW, COEFPHI
 
@@ -55,11 +54,12 @@
 !     ---------
 
       IMPLICIT NONE
+      EXTERNAL :: WAM_SYMINV
 
-      INTEGER  
+      INTEGER
      & NPARTW(NSPECW),
 !           NUMBER OF PARTITIONINGS IN WAM FIRST GUESS SPECTRUM.
-     & NPASC2W(NSPECW,MPARTSW,JPSIW) 
+     & NPASC2W(NSPECW,MPARTSW,JPSIW)
 !           INDEX OF PARTITIONING IN SAR SPECTRUM NSIW1D(MSPECW,JPSIW)
 !           CROSSASSIGNED TO PARTITIONING MPARTSW OF WAM SPECTRUM MSPEC.
 
@@ -71,7 +71,7 @@
      & EW(NSPECW,MPARTSW),
      & XKW(NSPECW,MPARTSW),
      & YKW(NSPECW,MPARTSW),
-!           CHARACTERISTIC PARAMETERS OF WAM FIRST GUESS WAVE 
+!           CHARACTERISTIC PARAMETERS OF WAM FIRST GUESS WAVE
 !           SYSTEMS.
      & ED(NSPEC,0:MPARTSW),
      & XKD(NSPEC,0:MPARTSW),
@@ -97,9 +97,9 @@
 !!!! in the long run more arrays will have to be allocatable
       REAL, ALLOCATABLE :: SIGMA(:,:)
 !            ERROR COVARIANCE MATRIX
-!     
+!
       INTEGER
-     & IFRE,IANG,IDSAR,IPARTS
+     & IPARTS
       REAL
      &  SPECSA(0:NSPEC,NANG,NFRE)
       INTEGER
@@ -123,7 +123,7 @@
 
 !------------------------------------------------------------------
 
-!     1. 
+!     1.
 
       NJSAR=0
       DO ISPEC=1,NSPECW
@@ -184,7 +184,7 @@
           SIGMASAR(K,J) = COS(RAD*(LONG(K,2)-LONG(J,2))) *
      &                      COSSARLAT(J)*COSSARLAT(K) +
      &                      SINSARLAT(J)*SINSARLAT(K)
-          SIGMASAR(K,J) = MAX(MIN(SIGMASAR(K,J),1.),-1.) 
+          SIGMASAR(K,J) = MAX(MIN(SIGMASAR(K,J),1.),-1.)
           IF (ABS(LAT(K,2)).LE.20) THEN
             SARCORLEN=3.0*SARCORDIA/R
           ELSEIF (ABS(LAT(K,2)).LE.50) THEN
@@ -219,10 +219,10 @@
                 JPARTSAR = NPASC2W(ISPEC,IPARTS,JJ)
                 IF(JPARTSAR.GT.0) THEN
                   JSAR=JSAR+1
-                  SIGMA(KSAR,JSAR) = SIGMASAR(K,J) 
+                  SIGMA(KSAR,JSAR) = SIGMASAR(K,J)
                 ENDIF
               END DO
-              SIGMA(KSAR,KSAR) = 1. + SIGMASAR(K,K) 
+              SIGMA(KSAR,KSAR) = 1. + SIGMASAR(K,K)
             ENDIF
           END DO
 
@@ -255,7 +255,7 @@
                 IPARTSAR = NPASC2W(ISPEC,IPARTS,KK)
                 IF(IPARTSAR.GT.0) THEN
                   KSAR=KSAR+1
-                  WSUME = WSUME + SIGMA(JSAR,KSAR)*PHI(ISPEC,IPARTS,KK) 
+                  WSUME = WSUME + SIGMA(JSAR,KSAR)*PHI(ISPEC,IPARTS,KK)
                   WSUMEX=WSUMEX+SIGMA(JSAR,KSAR)*PHIX(ISPEC,IPARTS,KK)
                 ENDIF
               ENDDO
@@ -278,7 +278,7 @@ c$$$      WRITE(*,*)'WEIGHTX', WEIGHTX, 'IRANK', IRANK
 !     -----------------------------------------------------------
 
       EA = 0.
-      XKA = 0. 
+      XKA = 0.
       YKA = 0.
 
       DO JSAR=1,JPSIW
@@ -321,13 +321,13 @@ c$$$      WRITE(*,*)'WEIGHTX', WEIGHTX, 'IRANK', IRANK
         END DO
       END DO
 
-!     COMPUTE MEAN ANALYSED DIRECTIONS AND FREQUENCIES FROM 
+!     COMPUTE MEAN ANALYSED DIRECTIONS AND FREQUENCIES FROM
 !     WAVE NUMBERS.
 
       DO IPARTS=1,MAXMPARTPE
         DO ISPEC=1,NSPECW
           IF(IPARTS.LE.NPARTW(ISPEC)) THEN
-            XANGA(ISPEC,IPARTS) = 
+            XANGA(ISPEC,IPARTS) =
      &               ATAN2(YKA(ISPEC,IPARTS),XKA(ISPEC,IPARTS))
             XFREA(ISPEC,IPARTS) = SQRT(SQRT(XKA(ISPEC,IPARTS)**2+
      &               YKA(ISPEC,IPARTS)**2)*G)/ZPI
@@ -337,7 +337,7 @@ c$$$      WRITE(*,*)'WEIGHTX', WEIGHTX, 'IRANK', IRANK
 
 !------------------------------------------------------------------
 
-!     5. SUPERIMPOSE EXTRA WAVE SYSTEMS FROM SAR RETRIEVAL ON 
+!     5. SUPERIMPOSE EXTRA WAVE SYSTEMS FROM SAR RETRIEVAL ON
 !        FIRST GUESS SPECTRUM.
 !     ----------------------------------------------------------
 

@@ -1,4 +1,5 @@
       SUBROUTINE svdcmp(a,m,n,mp,np,w,v)
+      EXTERNAL :: PYTHAG
       INTEGER m,mp,n,np
       real, dimension(np,np) :: v
       real, dimension(mp,np) :: a
@@ -170,7 +171,8 @@ CU    USES pythag
             endif
             goto 3
           endif
-          if(its.eq.30) pause 'no convergence in svdcmp'
+!         PAUSE IS A DELETED FEATURE (AND WAITS FOR INPUT): WARN ONLY
+          if(its.eq.30) write(*,*) 'WARNING: no convergence in svdcmp'
           x=w(l)
           nm=k-1
           y=w(nm)

@@ -2,10 +2,10 @@
 
 !**** *WAM_SYMINV*  - SYMMETRIC POSITIVE MATRIX INVERSION.
 
-!     J. BIDLOT    ECMWF: COPY SYMINV FROM ECLIB INTO WAM CODE.   
+!     J. BIDLOT    ECMWF: COPY SYMINV FROM ECLIB INTO WAM CODE.
 
 
-!     PURPOSE.                                                          
+!     PURPOSE.
 !     --------
 
 !     INVERTS IN PLACE THE LOWER TRIANGLE OF A (I.E. A(I,J) I.GE.J)
@@ -13,20 +13,20 @@
 !     THE UPPER TRIANGLE OF A (IE. A(I,J) I.LT.J) IS NOT USED OR ALTERED
 
 
-!**   INTERFACE.                                                        
-!     ----------                                                        
+!**   INTERFACE.
+!     ----------
 
 !     *CALL* WAM_SYMINV(A ,NDIM ,N ,COND)
-     
+
 !     A  REAL  - ARRAY CONTAINING THE LOWER TRIANGLE OF MATRIX INCLUDING
 !                THE DIAGONAL.
 !                ON OUTPUT, A IS OVERWRITTEN BY THE INVERSE LOWER TRIANGLE
 !                MATRIX.
-     
+
 !     NDIM INTEGER - FIRST DIMENSION OF A
-     
+
 !     N INTEGER - DIMENSION OF MATRIX A
-     
+
 !     COND - ESTIMATED CONDITION NUMBER
 !            IF A IS NOT POSITIVE-DEFINITE -
 !                 COND=-FLOAT(I)
@@ -41,8 +41,9 @@
 ! ----------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: ISAMAX_WAM
 
-      INTEGER :: NDIM, N, NDIA, ISAMAX_WAM, I, J, K, NM1, IMX 
+      INTEGER :: NDIM, N, NDIA, ISAMAX_WAM, I, J, K, NM1, IMX
       REAL :: COND, EPS, ZMX, X, S
       REAL :: A(NDIM,NDIM)
       REAL :: V(NDIM)

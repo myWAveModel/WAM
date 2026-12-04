@@ -11,29 +11,26 @@
 
 !     AUTHOR: RENATE BROKOPF, MPM HAMBURG, GERMANY. MAY 1994.
 !             JEAN BIDLOT ECMWF MAY 1999.
-!     
+!
 
 !     EXTERNALS
 !     ---------
-       
+
 !     *SPLITBL*
 
 !***********************************************************************
 
 !     MODULES:
-!     --------  
+!     --------
 
-      USE YOWSARAS,             ONLY : NW1D     ,SPECW    ,UW10     ,
-     &                                 THWW     ,NSPECW
-  
+      USE YOWSARAS,             ONLY : NW1D     ,SPECW    
+
       USE WAM_MPI_MODULE,       ONLY : IJS => NSTART, IJL => NEND,
-     &                                 IGL => PETOTAL, IRANK
-    
+     &                                 IRANK
+
       USE WAM_FRE_DIR_MODULE,   ONLY : NANG => KL, NFRE => ML
 
-      USE WAM_MPI _MODULE,      ONLY : NIBLO => NPOI, NBLO => PETOTAL
 
-      USE WAM_FILE_MODULE,      ONLY : IU06
 
       USE WAM_FRE_DIR_MODULE,   ONLY : FR
 
@@ -49,14 +46,14 @@
 !     VARIABLES
 !     ---------
 
-      INTEGER JBL,JP,JFRE,JANG,IFIL, M10 , M10P
+      INTEGER JP,JFRE,JANG,M10 , M10P
 
-      REAL :: UST(2), USTM, FCUT, CO, SP, SP1
-     
-!     
+      REAL :: FCUT, CO
+
+!
 !-----------------------------------------------------------------------
 
-!      1. UPDATING SPECTRA 
+!      1. UPDATING SPECTRA
 !         ----------------
 
       M10 = 0
@@ -76,13 +73,13 @@
                  SPECW(NW1D(JP,IRANK),JANG,M10)=FL3(JP,JANG,M10)
                ENDIF
              ENDDO
-           ENDDO       
+           ENDDO
 
 !            DO JFRE=1,NFRE
             DO JFRE=1,M10
               DO JANG=1,NANG
                 DO JP = IJS(IRANK),IJL(IRANK)
-		  IF(NW1D(JP,IRANK).NE.0 ) THEN
+          IF(NW1D(JP,IRANK).NE.0 ) THEN
             FL3(JP,JANG,JFRE)=SPECW(NW1D(JP,IRANK),JANG,JFRE)
 !              IF (JFRE.EQ.M10) FL1(JP,JANG,JFRE)=(SP1+SP)/2
                   ENDIF

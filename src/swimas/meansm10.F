@@ -25,9 +25,8 @@
       USE YOWFRED,              ONLY : FRTAIL
 
       USE WAM_FRE_DIR_MODULE,   ONLY : FR, DFIM, COSTH, SINTH, DELTH,
-     &                                 DFIMOFR, DF
-     
-      USE WAM_FILE_MODULE,      ONLY : IU06
+     &                                 DFIMOFR
+
 
 !-----------------------------------------------------------------------
 
@@ -56,7 +55,7 @@
 !     LOCAL VARIABLES:
 !     ----------------
 
-      INTEGER ISPEC, IPART, IANG, IFRE, J, K
+      INTEGER ISPEC, IPART, IANG, IFRE
 !                   LOOP INDEXES.
       REAL :: FACTOR_TAIL, FCUT
 
@@ -87,14 +86,14 @@
           DO ISPEC=1,NSPEC
             SUM0(ISPEC,PART(ISPEC,IANG,IFRE))
      &          = SUM0(ISPEC,PART(ISPEC,IANG,IFRE))
-     &          + SPEC(ISPEC,IANG,IFRE) * DFIM(IFRE) 
+     &          + SPEC(ISPEC,IANG,IFRE) * DFIM(IFRE)
           END DO
         END DO
         DO IPART = 1,MPART
           DO ISPEC = 1,NSPEC
-            SUMX0(ISPEC,IPART) = SUMX0(ISPEC,IPART) 
+            SUMX0(ISPEC,IPART) = SUMX0(ISPEC,IPART)
      &          + COSTH(IANG) * SUM0(ISPEC,IPART)
-            SUMY0(ISPEC,IPART) = SUMY0(ISPEC,IPART) 
+            SUMY0(ISPEC,IPART) = SUMY0(ISPEC,IPART)
      &          + SINTH(IANG) * SUM0(ISPEC,IPART)
           END DO
         END DO
@@ -164,7 +163,7 @@
 
       DO IPART = 1,MPART
         DO ISPEC = 1,NSPEC
-          PKFRE(ISPEC,IPART) = FR(M10) 
+          PKFRE(ISPEC,IPART) = FR(M10)
           SUM0(ISPEC,IPART) = 0.
         END DO
       END DO
@@ -173,9 +172,9 @@
         DO IANG = 1,NANG
           DO ISPEC = 1,NSPEC
             IPART=PART(ISPEC,IANG,IFRE)
-            IF( SPEC(ISPEC,IANG,IFRE) .GT. SUM0(ISPEC,IPART) ) THEN 
-              PKFRE(ISPEC,IPART) = FR(IFRE) 
-              SUM0(ISPEC,IPART) = SPEC(ISPEC,IANG,IFRE) 
+            IF( SPEC(ISPEC,IANG,IFRE) .GT. SUM0(ISPEC,IPART) ) THEN
+              PKFRE(ISPEC,IPART) = FR(IFRE)
+              SUM0(ISPEC,IPART) = SPEC(ISPEC,IANG,IFRE)
             ENDIF
           END DO
         END DO

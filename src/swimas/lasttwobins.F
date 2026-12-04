@@ -12,6 +12,7 @@
 !-----------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: DOCOMBINE
 
 !     PURPOSE:
 !     --------
@@ -82,7 +83,7 @@
             KPART = 0
             DIST = 0
             DO JPART = 1,NPART(ISPEC)
-              IF( JPART.NE.IPART .AND. PARTINFO(ISPEC,JPART).EQ.0 
+              IF( JPART.NE.IPART .AND. PARTINFO(ISPEC,JPART).EQ.0
      &            .AND. PEAKFRE(ISPEC,JPART).LE.M10-NBINEXC )THEN
                 DIST0 = (FX(ISPEC,IPART)-FX(ISPEC,JPART))**2
      &              + (FY(ISPEC,IPART)-FY(ISPEC,JPART))**2
@@ -110,7 +111,7 @@
      &            SUMX , SUMY , SUMXX , SUMYY ,
      &            FR , CONTROL, IU06 )
 !             THE PEAK IN THE LAST TWO BINS IS UNBELIEVABLE,
-!             SO THE COMBINED PART IS SAID TO HAVE 
+!             SO THE COMBINED PART IS SAID TO HAVE
 !             THE PEAK WHERE THE OTHER PART HAS ITS PEAK
 !             (THE PART-INDEX OF THE COMBINED PEAK IS MIN(IPART,KPART))
               PEAKANG(ISPEC,MIN(IPART,KPART)) = KANG

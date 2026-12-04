@@ -1,4 +1,4 @@
-      SUBROUTINE GAPINTERPOL( 
+      SUBROUTINE GAPINTERPOL(
 !              DIMENSIONS
      &             NSPEC, ISPECS ,ISPECE, MGAP ,NGAP, NANG, NFRE,
 !              INPUT ( SPEC ALSO OUTPUT)
@@ -35,21 +35,24 @@
 
 !-------------------------------------------------------------------
 
+      USE WAM_GENERAL_MODULE, ONLY : ABORT1
+
       IMPLICIT NONE
+      EXTERNAL :: LSQ
 
 !     INTERFACE:
 !     ----------
 
 
-      INTEGER :: NGAP(ISPECS:ISPECE)
       INTEGER NSPEC, ISPECS, ISPECE, MGAP, NANG, NFRE
+      INTEGER :: NGAP(ISPECS:ISPECE)
 !                 DIMENSIONS.
       REAL SPEC(0:NSPEC,NANG,NFRE)
 !                 2D SPECTRUM.
-      REAL FX(NANG,NFRE), 
+      REAL FX(NANG,NFRE),
      &     FY(NANG,NFRE)
 !                 POLAR COORDINATES.
-      INTEGER LANG(ISPECS:ISPECE,MGAP), 
+      INTEGER LANG(ISPECS:ISPECE,MGAP),
      &        HANG(ISPECS:ISPECE,MGAP),
      &        LFRE(ISPECS:ISPECE,MGAP),
      &        HFRE(ISPECS:ISPECE,MGAP)
@@ -66,12 +69,10 @@
 !                 CORNERS OF FRAMES FOR TEMPORARILY USE
       REAL X, Y
 !                 FREQUENCY VALUES IN CARTHESIAN COORDINATES
-      REAL Z_REAL
-      DOUBLE PRECISION DL_DOUBLE
 !                 USED TO CHOOSE BETWEEN SGELSS OR DGELSS (LAPACK)
-      REAL A(6,6), B(6), BOLD(6), T(6), S(6), WORK(1000), RCOND
+      REAL A(6,6), B(6), BOLD(6), T(6), RCOND
       REAL WORK1(6,6),WORK2(6,6),WORK3(6)
-      INTEGER IRANK, INFO
+      INTEGER INFO
 !                 INFO CONTAINS AN ERROR FLAG AFTER CALLING THE
 !                 LAPACK ROUTINE SGELSS
 
@@ -81,7 +82,7 @@
 !     ------------------------------------------------------
 
 !     LOOP OVER SPECTRA.
-      DO ISPEC = ISPECS,ISPECE 
+      DO ISPEC = ISPECS,ISPECE
         DO IGAP = 1,NGAP(ISPEC)
 !     LOOP OVER GAPS.
           IF( LANG(ISPEC,IGAP).EQ.1.AND.HANG(ISPEC,IGAP).EQ.NANG.OR.
@@ -115,7 +116,7 @@
           LFRE0 = MAX(1,LFRE(ISPEC,IGAP)-1)
           HFRE0 = MIN(NFRE,HFRE(ISPEC,IGAP)+1)
 
-!     1.2 COMPUTE COEFFICIENT MATRIX FOR LINEAR SYSTEM OF 6 
+!     1.2 COMPUTE COEFFICIENT MATRIX FOR LINEAR SYSTEM OF 6
 !         EQUATIONS.
 !     ---------------------------------------------------------
 
@@ -148,7 +149,7 @@
             END DO
           END DO
 
-!      1.3 SOLVE SYSTEM OF EQUATIONS WITH RESPECT TO COEFFICIENTS 
+!      1.3 SOLVE SYSTEM OF EQUATIONS WITH RESPECT TO COEFFICIENTS
 !          FOR 2D PARABOLA FIT.
 !          (TRY TO BE SMART AND DETECT COMPILER-FLAG PROMOTION OF REALS.
 !           THIS ASSUMES THAT DOUBLE PRECISION IS NOT ALSO PROMOTED.)
@@ -157,7 +158,7 @@
 
           INFO  = 0
           RCOND = 5.E-4
-	  CALL LSQ(a,6,6,6,6,b,RCOND,bold,work1,work2,work3)
+        CALL LSQ(a,6,6,6,6,b,RCOND,bold,work1,work2,work3)
           b=bold
 !!          IF (KIND(Z_REAL) == KIND(DL_DOUBLE)) THEN
 !!            CALL DGELSS (6,6,1,A,6,B,6,S,RCOND,IRANK,WORK,SIZE(WORK),
@@ -173,7 +174,7 @@
             WRITE(IU06,*) 'INFO<0 MEANS INFO''TH ARGUMENT IS INVALID'
             WRITE(IU06,*) 'SEE DOCUMENTATION FOR LAPACK LIBRARY'
             WRITE(IU06,*) 'FOR MORE INFORMATION.'
-            CALL ABORT
+            CALL ABORT1
 
           END IF
 
@@ -196,7 +197,7 @@
 !       END OF LOOPS OVER NUMBER OF GAPS.
 
         END DO
-!    
+!
 !     END OF LOOP OVER NUMBER OF SPECTRA.
 
       END DO

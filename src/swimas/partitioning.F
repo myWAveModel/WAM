@@ -1,8 +1,8 @@
-      SUBROUTINE PARTITIONING( 
+      SUBROUTINE PARTITIONING(
 !                  DIMENSIONS
      &               NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                  INPUT
-     &               SPEC , FLMIN, IU06, 
+     &               SPEC , FLMIN, IU06,
 !                  OUTPUT
      &               PART , PEAKANG , PEAKFRE, MAXMPART )
 
@@ -15,7 +15,7 @@
 !     NSPEC is the number of spectra
 !     mpart is the number of partitions expected
 !     nang is the number of direction for the wave spectrum
-!     nfre is the number of frequencies for the waves spectrum      
+!     nfre is the number of frequencies for the waves spectrum
 
 !     SUSANNE HASSELMANN, MPI HAMBURG, 1992.
 !     JUERGEN WASZKEWITZ,MPI HAMBURG, 1993 (VECTORIZATION)
@@ -31,28 +31,29 @@
 !       THEN BOTH ARE ASSIGNED THE SAME NEW PART NUMBER.
 !     - ONE OF THEM HAS ALREADY A PART NUMBER, THE OTHER DOES NOT.
 !       THEN THE OTHER IS ASSIGNED THE SAME PART NUMBER.
-!     - BOTH, THE GRID POINT AND THE HIGHEST NEIGHBOUR, HAVE PART 
+!     - BOTH, THE GRID POINT AND THE HIGHEST NEIGHBOUR, HAVE PART
 !       NUMBERS WHICH ARE DIFFERENT, THEN PART NUMBERS ARE SAVED
 !       IN A SPECIAL LIST, SUCH THAT THE PART NUMBER OF THE GRID POINT
 !       IS EQUIVALENT TO THE PART NUMBER OF THE HIGHEST NEIGHBOUR.
 !     AFTER ASSIGNING THE PART NUMBERS TO EACH GRID POINT, ALL
 !     EQUIVALENT PART NUMBERS ARE CHANGED TO ONE UNIQUE PART NUMBER.
 
-!     
+!
 !-----------------------------------------------------------------------
 
 
-      USE WAM_MPI_MODULE, ONLY : IRANK
+
+      USE WAM_GENERAL_MODULE, ONLY : ABORT1
 
       IMPLICIT NONE
 
 !     INTERFACE:
 !     ----------
-!     
+!
       INTEGER :: NSPEC, MPART, NPART(NSPEC), NANG, NFRE
 !                  ARRAY DIMENSIONS.
       REAL :: SPEC(0:NSPEC,NANG,NFRE)
-!                  2D SPECTRA. 
+!                  2D SPECTRA.
       REAL :: FLMIN
 !             MINIMUM VALUES FOR SPECTRAL COMPONENTS
       INTEGER :: IU06
@@ -117,9 +118,9 @@
       DO IANG = 1,NANG
         IFREINF = 1
         DO ISPEC = 1,NSPEC
-          DO WHILE(SPEC(ISPEC,IANG,IFREINF(ISPEC)).LE.FLMIN .AND. 
+          DO WHILE(SPEC(ISPEC,IANG,IFREINF(ISPEC)).LE.FLMIN .AND.
      &             IFREINF(ISPEC).LT.M10)
-            IFREINF(ISPEC)=IFREINF(ISPEC)+1 
+            IFREINF(ISPEC)=IFREINF(ISPEC)+1
           ENDDO
         ENDDO
         IFRESUP = M10
@@ -127,7 +128,7 @@
           IF(IFREINF(ISPEC).LT.M10) THEN
             DO WHILE(SPEC(ISPEC,IANG,IFRESUP(ISPEC)).LE.FLMIN .AND.
      &               IFRESUP(ISPEC).GE.1)
-              IFRESUP(ISPEC)=IFRESUP(ISPEC)-1 
+              IFRESUP(ISPEC)=IFRESUP(ISPEC)-1
             ENDDO
           ENDIF
         ENDDO
@@ -282,7 +283,7 @@
 !       AND THE LIST EQUIPART( , ) ENDS WITH THE FIRST 0.
 
         IPART = 1
-        DO WHILE( EQUIPART(ISPEC,IPART).NE.0.AND.IPART.LE.NANG*M10/2 ) 
+        DO WHILE( EQUIPART(ISPEC,IPART).NE.0.AND.IPART.LE.NANG*M10/2 )
           JPART = IPART
           DO WHILE( JPART.GE.0 )
             IF(JPART.LE.NANG*M10/2 ) then
@@ -296,7 +297,7 @@
                 WRITE(IU06,*) ' EQUIPART(ISPEC,JPART) = ',
      &                        EQUIPART(ISPEC,JPART)
                 WRITE(IU06,*) ' '
-                CALL FLUSH(IU06)
+                FLUSH (IU06)
                 JPART=-1
               ELSE
                 JPART = EQUIPART(ISPEC,JPART)
@@ -335,7 +336,7 @@
       WRITE(IU06,*) '  FOR A TOTAL NUMBER OF PARTITIONING OF: ',
      &                 MAXMPART
       WRITE(IU06,*) ' '
-      CALL FLUSH(IU06)
+      FLUSH (IU06)
 
 
       IF( MAXJPART.GT.MPART )THEN
@@ -347,8 +348,8 @@
         WRITE(IU06,*) 'CHANGE PARAMETER MPARTSW'
         WRITE(IU06,*) 'IN WAM_USER'
         WRITE(IU06,*) '************************************************'
-!        CALL ABORT1 
-	CALL ABORT
+!        CALL ABORT1
+      CALL ABORT1
       ENDIF
 
 
@@ -357,15 +358,15 @@
       DO IANG = 1,NANG
         DO IFRE = 1,M10
           DO ISPEC =1,NSPEC
-            PART(ISPEC,IANG,IFRE) 
+            PART(ISPEC,IANG,IFRE)
      &         = MAX( 1 , -EQUIPART(ISPEC,PART(ISPEC,IANG,IFRE)) )
-            PART(ISPEC,IANG,IFRE) 
+            PART(ISPEC,IANG,IFRE)
      &         = MIN( MPART , PART(ISPEC,IANG,IFRE) )
           END DO
         END DO
       END DO
 
-!     restore noise level 
+!     restore noise level
       DO IANG = 1,NANG
         DO IFRE = 1,M10
           DO ISPEC = 1,NSPEC

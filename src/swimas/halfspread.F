@@ -1,4 +1,4 @@
-      SUBROUTINE HALFSPREAD( 
+      SUBROUTINE HALFSPREAD(
 !                  DIMENSIONS
      &               NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                  INPUT/OUTPUT
@@ -25,6 +25,7 @@
 !-----------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: DOCOMBINE
 
 !     INTERFACE:
 !     ----------
@@ -73,7 +74,7 @@
      &          +(FY(ISPEC,IPART)-FY(ISPEC,JPART))**2
      &          .LT. 0.5*MIN(SPREAD(ISPEC,IPART),SPREAD(ISPEC,JPART))
      &          )THEN
-              CALL DOCOMBINE( 
+              CALL DOCOMBINE(
 !                     DIMENSIONS
      &                  IPART , JPART , ISPEC ,
      &                  NSPEC , MPART , NPART , NANG , NFRE , M10 ,

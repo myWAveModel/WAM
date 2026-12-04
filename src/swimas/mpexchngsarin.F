@@ -1,7 +1,7 @@
-      SUBROUTINE MPEXCHNGSARIN(NSPECPE,ISPECPE) 
+      SUBROUTINE MPEXCHNGSARIN(NSPECPE,ISPECPE)
 
 
-!****  *MPEXCHNGSARIN* - EXCHANGES MODEL DATA AT SAR DATA POINTS. 
+!****  *MPEXCHNGSARIN* - EXCHANGES MODEL DATA AT SAR DATA POINTS.
 
 !     J. BIDLOT    ECMWF   NOVEMBER 1999
 
@@ -9,7 +9,7 @@
 !     --------
 
 !     BROADCASTS MODEL DATA AT SAR DATA POINTS FROM ALL PE'S TO
-!     ALL PE'S 
+!     ALL PE'S
 
 !*    INTERFACE.
 !     ----------
@@ -19,13 +19,13 @@
 
 !     *NSPECPE* - NUMBER OF SAR DATA POINT ON THAT PE.
 !     *ISPECPE* - ARRAY INDEX OF EACH POINT BELONGING TO THAT PE.
-!     *ITAG*    - TAG USED FOR MESSAGE PASSING.  
+!     *ITAG*    - TAG USED FOR MESSAGE PASSING.
 !     METHOD.
 !     -------
 
 !     EXTERNALS.
 !     ----------
-!     MPL PACKAGE :     
+!     MPL PACKAGE :
 !         MPL_BROADCAST
 
 !     REFERENCES.
@@ -44,26 +44,26 @@
 
       USE WAM_FRE_DIR_MODULE, ONLY : NANG => KL, NFRE => ML
 
-      USE mpi_f08 
+      USE mpi_f08
 !----------------------------------------------------------------------
       IMPLICIT NONE
 
       INTEGER :: NSPECPE, KSPECPE, IP, ISPEC, IFRE, IANG, NSP
-      INTEGER :: ITAG, MZC, KCOUNT, IREAD, NTEMP(1), ICOUNTS(NPROC)
-      INTEGER :: ISPECPE(NSPEC)              
-      INTEGER :: IERR, I, sendcount, sendcount1                      
-      INTEGER :: MAX_KSPECPE                                         
-      INTEGER :: LOCAL_OFFSET, K_OFFSET  
+      INTEGER :: MZC, KCOUNT, NTEMP(1), ICOUNTS(NPROC)
+      INTEGER :: ISPECPE(NSPEC)
+      INTEGER :: IERR, I, sendcount, sendcount1
+      INTEGER :: MAX_KSPECPE
+      INTEGER :: LOCAL_OFFSET, K_OFFSET
       REAL   , ALLOCATABLE :: ZCOMBUF(:),ZRECVBUF(:)
       INTEGER, ALLOCATABLE :: IDISPL(:),IDISPL1(:), recvcounts(:)
-      INTEGER, ALLOCATABLE :: NSPECALLPE(:),recvcounts1(:)                              
+      INTEGER, ALLOCATABLE :: NSPECALLPE(:),recvcounts1(:)
 
 
-      ALLOCATE(IDISPL(NPROC))   
-      ALLOCATE(IDISPL1(NPROC))    
+      ALLOCATE(IDISPL(NPROC))
+      ALLOCATE(IDISPL1(NPROC))
       ALLOCATE(RECVCOUNTS(NPROC))
-      ALLOCATE(RECVCOUNTS1(NPROC))  
-      MAX_KSPECPE = SIZE(IGSAR)  
+      ALLOCATE(RECVCOUNTS1(NPROC))
+      MAX_KSPECPE = SIZE(IGSAR)
 
       IF(NPROC.EQ.1) THEN
         RETURN
@@ -73,13 +73,13 @@
 ! ---------------------- Calculating sendcount and recvcounts ---------------------------
 
         SENDCOUNT = 1
-        CALL MPI_Allgather(sendcount, 1, MPI_INTEGER, recvcounts, 1, 
+        CALL MPI_Allgather(sendcount, 1, MPI_INTEGER, recvcounts, 1,
      &                     MPI_INTEGER, localcomm, ierr)
 
 ! ----------------------------------- Calculating IDISPL --------------------------------
 
         IDISPL(1) = 0
-       
+
         DO I = 2, NPROC
            IDISPL(I) = IDISPL(I-1) + RECVCOUNTS(I-1)
         END DO
@@ -135,13 +135,13 @@
 
         sendcount1 = NSPECALLPE(IRANK)
 
-        CALL MPI_Allgather(sendcount1, 1, MPI_INTEGER, recvcounts1, 1, 
+        CALL MPI_Allgather(sendcount1, 1, MPI_INTEGER, recvcounts1, 1,
      &                     MPI_INTEGER, localcomm, ierr)
 
 ! ----------------------------------- Calculating IDISPL --------------------------------
 
         IDISPL1(1) = 0
-       
+
         DO I = 2, NPROC
            IDISPL1(I) = IDISPL1(I-1) + RECVCOUNTS1(I-1)
         END DO
@@ -150,37 +150,37 @@
 
         CALL MPI_ALLGATHERV(ZCOMBUF, sendcount1, MPI_REAL,
      &                      ZRECVBUF, recvcounts1, IDISPL1, MPI_REAL,
-     &                      localcomm, ierr)  
+     &                      localcomm, ierr)
 
 
 
         DO IP = 1, NPROC
            LOCAL_OFFSET = IDISPL1(IP) + 1
-           NSP = NINT(ZRECVBUF(LOCAL_OFFSET)) 
-           K_OFFSET = LOCAL_OFFSET 
+           NSP = NINT(ZRECVBUF(LOCAL_OFFSET))
+           K_OFFSET = LOCAL_OFFSET
 
-           IF (NSP > 0) THEN 
+           IF (NSP > 0) THEN
               DO ISPEC = 1, NSP
-                 K_OFFSET = K_OFFSET + 1 
+                 K_OFFSET = K_OFFSET + 1
                  KSPECPE = NINT(ZRECVBUF(K_OFFSET))
-                 K_OFFSET = K_OFFSET + 1 
+                 K_OFFSET = K_OFFSET + 1
                  IGSAR(KSPECPE) = NINT(ZRECVBUF(K_OFFSET))
-                 K_OFFSET = K_OFFSET + 1 
+                 K_OFFSET = K_OFFSET + 1
                  IJSAR(KSPECPE) = NINT(ZRECVBUF(K_OFFSET))
-                 K_OFFSET = K_OFFSET + 1 
+                 K_OFFSET = K_OFFSET + 1
                  LONG(KSPECPE,1) = ZRECVBUF(K_OFFSET)
-                 K_OFFSET = K_OFFSET + 1 
+                 K_OFFSET = K_OFFSET + 1
                  LAT(KSPECPE,1) = ZRECVBUF(K_OFFSET)
-                 K_OFFSET = K_OFFSET + 1 
+                 K_OFFSET = K_OFFSET + 1
                  U10(KSPECPE) = ZRECVBUF(K_OFFSET)
-                 K_OFFSET = K_OFFSET + 1 
+                 K_OFFSET = K_OFFSET + 1
                  USSAR(KSPECPE) = ZRECVBUF(K_OFFSET)
-                 K_OFFSET = K_OFFSET + 1 
+                 K_OFFSET = K_OFFSET + 1
                  THW(KSPECPE) = ZRECVBUF(K_OFFSET)
 
                  DO IFRE = 1, NFRE
                     DO IANG = 1, NANG
-                       K_OFFSET = K_OFFSET + 1 
+                       K_OFFSET = K_OFFSET + 1
                        SPEC(KSPECPE,IANG,IFRE,1) = ZRECVBUF(K_OFFSET)
                     ENDDO
                  ENDDO

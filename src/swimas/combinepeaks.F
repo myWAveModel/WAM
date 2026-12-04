@@ -1,11 +1,11 @@
       SUBROUTINE COMBINEPEAKS(
 !                  DIMENSIONS
-     &               NSPEC ,MPART , NPART , NANG , NFRE , M10, FCUT, 
+     &               NSPEC ,MPART , NPART , NANG , NFRE , M10, FCUT,
 !                  INPUT
      &               SPEC ,
 !                  INPUT AND OUTPUT
      &               PART , PARTINFO , PEAKANG , PEAKFRE , FX, FY,
-     &               LOWEST,MEANE , SPREAD ,  
+     &               LOWEST,MEANE , SPREAD ,
      &               MEANANG, MEANFRE , PKFRE ,
 !                  WORK SPACE
      &               SUMX , SUMY ,SUMXX , SUMYY ,
@@ -20,7 +20,7 @@
 !     --------
 
 !     COMBINE PARTITIONINGS IF
-!     - THE PEAKS ARE ONLY ONE GRID POINT APART 
+!     - THE PEAKS ARE ONLY ONE GRID POINT APART
 !         (SUBROUTINE ONESTEPAPART)
 !     - THE PEAK LIES IN LAST TWO FREQUENCY BINS
 !         (SUBROUTINE LASTTWOBINS)
@@ -33,6 +33,8 @@
 !---------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: HALFSPREAD, LASTTWOBINS, LOWENERGY, MEANSM10,
+     &            ONESTEPAPART, SUMENERGY, THRESHHOLD, WINDSEA
 
 !     INTERFACE:
 !     ----------
@@ -51,7 +53,7 @@
 !                  index of peak direction and peak frequency of
 !                  partitionings.
       REAL LOWEST
-!                  WAVE SYSTEM OF WAVE HEIGHT LESS THAN LOWEST IS 
+!                  WAVE SYSTEM OF WAVE HEIGHT LESS THAN LOWEST IS
 !                  COMBINED WITH NEXT SYSTEM.
       REAL FX(NSPEC,MPART), FY(NSPEC,MPART),
      &  MEANE(NSPEC,MPART),
@@ -66,7 +68,7 @@
 !          FOR TEMPORARY STORAGE.
       REAL US(NSPEC), THW(NSPEC),
      &  FR(NFRE), COSTH(NANG), SINTH(NANG)
-!          USTAR, WIND DIRECTION,FREQUENCIES,COS AND SIN TABLES 
+!          USTAR, WIND DIRECTION,FREQUENCIES,COS AND SIN TABLES
 !          FREQU./DIRECTIONAL INCREMENT.
       REAL TH0
 !                      FIRST DIRECTION IN SPECTRUM.
@@ -74,7 +76,7 @@
 !          combine systems if minimum energy between peaks
 !          is higher than
 !          LEVEL * MINIMUM PEAK ENERGY (SUBROUTINE THRESHHOLD)
-       
+
       REAL MEANANG(NSPEC,MPART)
 !                      MEAN DIRECTIONS IN RADIANCE, LIKE ABOVE
       REAL MEANFRE(NSPEC,MPART)
@@ -91,11 +93,11 @@
 
 !-----------------------------------------------------------------------
 
-!     1. COMBINE PARTITIONINGS IF PEAKS ARE ONLY ONE GRID POINT APART 
+!     1. COMBINE PARTITIONINGS IF PEAKS ARE ONLY ONE GRID POINT APART
 !     -----------------------------------------------------------------
 
       IF( CONTROL ) WRITE(IU06,*) '  CALLING SUBROUTINE ONESTEPAPART'
-      CALL ONESTEPAPART( 
+      CALL ONESTEPAPART(
 !               DIMENSIONS
      &            NSPEC , MPART , NPART , NANG , NFRE ,
 !               INPUT/OUTPUT
@@ -110,9 +112,9 @@
       DO ISPEC = 1,NSPEC
         DO IPART = 1,NPART(ISPEC)
           FX(ISPEC,IPART) = FR(PEAKFRE(ISPEC,IPART))
-     &        * COSTH(PEAKANG(ISPEC,IPART))    
+     &        * COSTH(PEAKANG(ISPEC,IPART))
           FY(ISPEC,IPART) = FR(PEAKFRE(ISPEC,IPART))
-     &        * SINTH(PEAKANG(ISPEC,IPART))    
+     &        * SINTH(PEAKANG(ISPEC,IPART))
         END DO
       END DO
 
@@ -120,9 +122,9 @@
 !     ----------------------------------------
 
       IF( CONTROL ) WRITE(IU06,*) '  CALLING SUBROUTINE SUMENERGY'
-      CALL SUMENERGY( 
+      CALL SUMENERGY(
 !               DIMENSIONS
-     &            NSPEC , MPART , NPART , NANG , NFRE , M10, 
+     &            NSPEC , MPART , NPART , NANG , NFRE , M10,
 !               INPUT
      &            SPEC , PART ,
 !               OUTPUT
@@ -144,7 +146,7 @@
      &            MEANE , MEANANG, MEANFRE , PKFRE ,
 !               WORKSPACE
      &            SUM0 , SUMX0 , SUMY0 )
-      
+
       WRITE(IU06,*)'AFTER MEANS NPART', NPART
 
 
@@ -152,7 +154,7 @@
 !     -----------------------------------------
 
       IF( CONTROL ) WRITE(IU06,*) '  CALLING SUBROUTINE WINDSEA'
-      CALL WINDSEA( 
+      CALL WINDSEA(
 !               DIMENSIONS
      &            NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !               INPUT/OUTPUT
@@ -172,9 +174,9 @@
 !     -------------------------------------------------------
 
       IF( CONTROL ) WRITE(IU06,*) '  CALLING SUBROUTINE LASTTWOBINS'
-      CALL LASTTWOBINS( 
+      CALL LASTTWOBINS(
 !                DIMENSIONS
-     &             NSPEC , MPART , NPART , NANG , NFRE ,
+     &             NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                INPUT/OUTPUT
      &             SPEC , PART , PARTINFO , PEAKANG , PEAKFRE , FX, FY,
      &             MEANE , SPREAD , SUMX , SUMY , SUMXX , SUMYY ,
@@ -182,17 +184,17 @@
 
       WRITE(IU06,*)'AFTER LASTTWOBINS NPART', NPART
 
-!     6. COMBINE IF DISTANCE BETWEEN PEAKS IS LESS THAN HALF 
-!         THE SPREAD OF THE PARTITIONINGS. 
+!     6. COMBINE IF DISTANCE BETWEEN PEAKS IS LESS THAN HALF
+!         THE SPREAD OF THE PARTITIONINGS.
 !     ---------------------------------------------------------
 
       IF( CONTROL ) WRITE(IU06,*) '  CALLING SUBROUTINE HALFSPREAD'
-      CALL HALFSPREAD( 
+      CALL HALFSPREAD(
 !                 DIMENSIONS
      &              NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                 INPUT/OUTPUT
      &              SPEC , PART , PARTINFO , PEAKANG , PEAKFRE , FX, FY,
-     &              MEANE , SPREAD , 
+     &              MEANE , SPREAD ,
 !                 WORK SPACE
      &             SUMX , SUMY , SUMXX , SUMYY ,
 !                 PRECOMPUTED TABLES FOR FREQUENCIES.
@@ -206,13 +208,13 @@
 !     -----------------------------------------------------
 
       IF( CONTROL ) WRITE(IU06,*) '  CALLING SUBROUTINE THRESHHOLD'
-      CALL THRESHHOLD( 
+      CALL THRESHHOLD(
 !                 DIMENSIONS
      &              NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                 INPUT/OUTPUT
      &              SPEC , PART , PARTINFO , PEAKANG , PEAKFRE , FX, FY,
      &              MEANE , SPREAD ,
-     &              SUMX , SUMY , SUMXX , SUMYY , 
+     &              SUMX , SUMY , SUMXX , SUMYY ,
 !                 PRECOMPUTED TABLES FOR FREQUENCIES,THRESHHOLD LEVEL..
      &              FR , LEVEL , CONTROL, IU06 )
 
@@ -225,7 +227,7 @@
 !     ------------------------------------------------------------------
 
       IF( CONTROL ) WRITE(IU06,*) '  CALLING SUBROUTINE LOWENERGY'
-      CALL LOWENERGY( 
+      CALL LOWENERGY(
 !                 DIMENSIONS.
      &              NSPEC , MPART , NPART , NANG , NFRE , M10 ,
 !                 INPUT/OUTPUT

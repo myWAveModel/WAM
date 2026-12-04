@@ -2,14 +2,14 @@
 
 ! ----------------------------------------------------------------------
 
-!**** *RESIZE_GETWSPEC* - CHANGES ARRAY DIMENSIONS USED IN GETWSPEC 
+!**** *RESIZE_GETWSPEC* - CHANGES ARRAY DIMENSIONS USED IN GETWSPEC
 
 !     J. BIDLOT     ECMWF    MAY 1999.
 
 !*    PURPOSE.
 !     --------
 !     TO CHANGE THE DIMENSIONS OF THE ALLOCATABLE ARRAYS
-!     WITHOUT LOSING THE INFORMATION ALREADY CONTAINED IN THE ARRAY. 
+!     WITHOUT LOSING THE INFORMATION ALREADY CONTAINED IN THE ARRAY.
 
 !**   INTERFACE.
 !     ----------
@@ -34,11 +34,13 @@
 
       USE YOWSARAS,        ONLY : NSPECW   ,JPSIW    ,NTOSIW1D ,NSIW1D,
      &                            DIST
-      
-      USE WAM_MPI_MODULE,  ONLY : NIBLO => npoi, irank
+
+      USE WAM_MPI_MODULE,  ONLY : NIBLO => npoi
 
       USE WAM_FILE_MODULE, ONLY : IU06, ITEST
 ! ----------------------------------------------------------------------
+      USE WAM_GENERAL_MODULE, ONLY : ABORT1
+
       IMPLICIT NONE
 
       INTEGER, ALLOCATABLE :: I2DUM(:,:)
@@ -50,13 +52,13 @@
       INTEGER :: I, J, NEWNSPECW, NEWJPSIW
 
       INTEGER :: NSIW1D0
-!             DEFAULT VALUE FOR ARRAY NSIW1D 
+!             DEFAULT VALUE FOR ARRAY NSIW1D
 
       REAL :: DEFAULT_DIST
 !             DEFAULT VALUE FOR ARRAY DIST.
 
 
-      IF(IMOD.EQ.NSPECW.AND.MAXJPSIW.EQ.JPSIW) RETURN    
+      IF(IMOD.EQ.NSPECW.AND.MAXJPSIW.EQ.JPSIW) RETURN
 
 !     NEW FIRST DIMENSION
 
@@ -68,21 +70,21 @@
 !        write(*,*)'imod', IMOD
         IF(NEWNSPECW.GT.NIBLO) THEN
           WRITE(IU06,*)' *******************************************'
-          WRITE(IU06,*)' IN RESIZE_GETWSPEC : ' 
+          WRITE(IU06,*)' IN RESIZE_GETWSPEC : '
           WRITE(IU06,*)' NEWNSPECW :', NEWNSPECW
           WRITE(IU06,*)' NIBLO    :', NIBLO
           WRITE(IU06,*)' NEWNSPECW IS TOO BIG. PROGRAM WILL ABORT '
           WRITE(IU06,*)' *******************************************'
-          CALL ABORT
+          CALL ABORT1
         ENDIF
         WRITE(IU06,*)' *********************************************'
         WRITE(IU06,*)' * THE DIMENSION OF ALLOCATABLES ARRAYS IN   *'
         WRITE(IU06,*)' * GETWSPEC ARE RESIZED. IF IT HAPPENS OFTEN *'
-        WRITE(IU06,*)' * CHANGE THE DEFAULT VALUE IN GETWSPEC !!!  *' 
+        WRITE(IU06,*)' * CHANGE THE DEFAULT VALUE IN GETWSPEC !!!  *'
         WRITE(IU06,*)' * OLD NSPECW = ',NSPECW
         WRITE(IU06,*)' * NEW NSPEC = ',NEWNSPECW
         WRITE(IU06,*)' *********************************************'
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
       ELSE
         NEWNSPECW = IMOD
       ENDIF
@@ -148,21 +150,21 @@
         NEWJPSIW = MAXJPSIW
         IF(NEWJPSIW.GT.NIBLO) THEN
           WRITE(IU06,*)' *******************************************'
-          WRITE(IU06,*)' IN RESIZE_GETWSPEC : ' 
+          WRITE(IU06,*)' IN RESIZE_GETWSPEC : '
           WRITE(IU06,*)' NEWJPSIW :', NEWJPSIW
           WRITE(IU06,*)' NIBLO    :', NIBLO
           WRITE(IU06,*)' NEWJPSIW IS TOO BIG. PROGRAM WILL ABORT '
           WRITE(IU06,*)' *******************************************'
-          CALL ABORT
+          CALL ABORT1
         ENDIF
         WRITE(IU06,*)' *********************************************'
         WRITE(IU06,*)' * THE DIMENSION OF ALLOCATABLES ARRAYS IN   *'
         WRITE(IU06,*)' * GETWSPEC ARE RESIZED. IF IT HAPPENS OFTEN *'
-        WRITE(IU06,*)' * CHANGE THE DEFAULT VALUE IN GETWSPEC !!!  *' 
+        WRITE(IU06,*)' * CHANGE THE DEFAULT VALUE IN GETWSPEC !!!  *'
         WRITE(IU06,*)' * OLD JPSIW= ', JPSIW
         WRITE(IU06,*)' * NEW JPSIW= ',NEWJPSIW
         WRITE(IU06,*)' *********************************************'
-        CALL FLUSH(IU06)
+        FLUSH (IU06)
       ELSE
         NEWJPSIW = MAXJPSIW
       ENDIF
@@ -212,11 +214,11 @@
 3000  CONTINUE
       IF(ITEST.GT.0) THEN
         WRITE(IU06,*)' CALL TO RESIZE_GETWSPEC COMPLETE '
-        WRITE(IU06,*)' NEW JPSIW ',JPSIW 
+        WRITE(IU06,*)' NEW JPSIW ',JPSIW
         WRITE(IU06,*)' NEW NSPECW ', NSPECW
-        WRITE(IU06,*)'' 
-        CALL FLUSH(IU06)
+        WRITE(IU06,*)''
+        FLUSH (IU06)
       ENDIF
 
       RETURN
-      END SUBROUTINE RESIZE_GETWSPEC 
+      END SUBROUTINE RESIZE_GETWSPEC

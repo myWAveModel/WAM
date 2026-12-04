@@ -1,12 +1,12 @@
-       SUBROUTINE REARRNGSAR(TH0) 
- 
+       SUBROUTINE REARRNGSAR(TH0)
+
 !---------------------------------------------------------------------
 
 !     PURPOSE
 !     -------
 !     TO ADJUST THE SAR SPECTRA TO THE FIRST DIRECTION OF THE MODEL
 !     (TH0) AND TO FETCH THE MODEL SPECTRA AND MODEL WINDS THE CLOSEST
-!     TO SAR POINT LOCATIONS. 
+!     TO SAR POINT LOCATIONS.
 
 !     AUTHOR
 !     ------
@@ -14,7 +14,7 @@
 
 !     EXTERNALS
 !     ---------
-!     *FINDB*   
+!     *FINDB*
 
 !**********************************************************************
 
@@ -22,37 +22,35 @@
 !     --------
       USE YOWSARAS,             ONLY : NSPEC,    IGSAR,     IJSAR,
      &                                 SPEC,     LONG,      LAT,
-     &                                 U10,      USSAR,     THW   
+     &                                 U10,      USSAR,     THW
 
       USE YOWMESPAS,            ONLY : LMESSPASS
 
-      USE wam_mpi_module,       ONLY : IJS => NIJS, IJL => NIJL   ,
-     &                                 IGL => PETOTAL, NIBLO => NPOI,
-     &                                 IRANK, NPROC => PETOTAL, 
+      USE wam_mpi_module,       ONLY : IGL => PETOTAL,
+     &                                 IRANK, NPROC => PETOTAL,
      &                                 NSTART, NEND,
-     &                                 NBLO => PETOTAL     
+     &                                 NBLO => PETOTAL
 
       USE WAM_GRID_MODULE,      ONLY : IXLG, KXLT, AMOWEP,
-     &                                 AMOSOP, XDELLA, 
-     &                                 XDELLO, ZDELLO, NGY => NY 
+     &                                 AMOSOP, XDELLA,
+     &                                 ZDELLO, NGY => NY
 
       USE WAM_MODEL_MODULE,     ONLY : U10OLD => U10, USOLD => USTAR,
-     &                                 THWOLD => UDIR, FL3 
+     &                                 THWOLD => UDIR, FL3
 
-      USE WAM_ICE_MODULE,       ONLY : GET_ICE, PUT_ICE, ICE_RUN, IJ_ICE
-      
+      USE WAM_ICE_MODULE,       ONLY : ICE_RUN, N_ICE, IJ_ICE
+
       USE WAM_FRE_DIR_MODULE,   ONLY : NANG => KL, NFRE => ML
 
       USE WAM_FILE_MODULE,      ONLY : IU06, ITEST
 
-      USE WAM_ICE_GRID_MODULE,  ONLY : ICE_GRID
-
-      USE WAM_GENERAL_MODULE,   ONLY : ZPI 
+      USE WAM_GENERAL_MODULE,   ONLY : ZPI
 
       USE WAM_COORDINATE_MODULE
 !----------------------------------------------------------------------
 
       IMPLICIT NONE
+      EXTERNAL :: FINDB, MPEXCHNGSARIN
 
       REAL :: TH0 ! FIRST DIRECTION IN WAM SPECTRUM.
 
@@ -72,13 +70,13 @@
 
 
       REAL, ALLOCATABLE :: FL(:,:)
-      REAL :: FTH, ADIF, BDIF, THRSCI
-      INTEGER, ALLOCATABLE, DIMENSION(:) :: ISPECPE 
+      REAL :: FTH, ADIF, BDIF
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: ISPECPE
       INTEGER :: ISPEC, K, M, KC, KC1, INC
       INTEGER :: JBL,JP,JFRE,JANG,NSPECPE
-      INTEGER :: ix,iy
+      INTEGER :: ix
+      LOGICAL :: L_ICE
 
-      THRSCI      = 0.3
 
       IF(.NOT.ALLOCATED(ZDELLO_REAL)) ALLOCATE(ZDELLO_REAL(NGY))
 
@@ -95,7 +93,7 @@
 
 
 !     ROTATE INVERTED SAR SPECTRA TO THE FIRST DIRECTION OF WAM (TH0)
-!     --------------------------------------------------------------- 
+!     ---------------------------------------------------------------
 !     !!!! NOTE IT IS ASSUMED THAT INPUT INVERTED SPECTRA ARE DEFINED
 !          WITH 0 AS THEIR FIRST DIRECTION.
 
@@ -143,9 +141,9 @@
       DO IX = 1, NSPEC
          IF(IJSAR(IX).NE.0.OR.IGSAR(IX).NE.0) THEN
            PRINT *, "After FINDB in rearr: I=", IX,
-     &           " IGSAR=", IGSAR(IX),   
-     &           " IJSAR=", IJSAR(IX),  
-     &           " IRANK=", IRANK   
+     &           " IGSAR=", IGSAR(IX),
+     &           " IJSAR=", IJSAR(IX),
+     &           " IRANK=", IRANK
          ENDIF
       ENDDO
 
@@ -155,12 +153,18 @@
       NSPECPE=0
 
       DO JBL=1,IGL
-          DO ISPEC = 1, NSPEC 
+          DO ISPEC = 1, NSPEC
             JP=IJSAR(ISPEC)
             IF(JP.NE.0) THEN
               IF(IGSAR(ISPEC).EQ.JBL) THEN
-                IF(.NOT.ICE_RUN .OR. ICE_GRID(IXLG(JP),KXLT(JP))
-     &             .LE.THRSCI) THEN
+!               ICE TEST: WAM ICE POINT LIST IJ_ICE (SEA POINT NUMBERS)
+!               INSTEAD OF ICE_GRID, WHICH IS ONLY ALLOCATED BY THE
+!               "ARNO" ICE READER AND ASSUMED TO BE ON THE MODEL GRID.
+                L_ICE = .FALSE.
+                IF (ICE_RUN .AND. N_ICE.GT.0) THEN
+                  L_ICE = ANY(IJ_ICE(1:N_ICE).EQ.JP)
+                ENDIF
+                IF(.NOT.L_ICE) THEN
 !                IF(.NOT.ICE_RUN .OR. IJ_ICE(JBL).LE.THRSCI) THEN
                   DO JFRE=1,NFRE
                     DO JANG=1,NANG
@@ -230,4 +234,4 @@
       DEALLOCATE(ISPECPE)
 
       RETURN
-      END SUBROUTINE REARRNGSAR 
+      END SUBROUTINE REARRNGSAR

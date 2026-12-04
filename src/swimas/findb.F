@@ -52,17 +52,14 @@
       USE YOWMESPAS,         ONLY : LMESSPASS
 
       USE WAM_GRID_MODULE,   ONLY : IXLG, KXLT, AMOWEP,
-     &                              NLONRGG => NLON_RG, 
+     &                              NLONRGG => NLON_RG,
      &                              NGY => NY         ,
      &                              AMOSOP, AMONOP    ,
      &                              XDELLA, XDELLO    ,
      &                              ZDELLO, IPER      ,
-     &                              AMOEAP    
-    
-      USE wam_mpi_module,    ONLY : IJS => NIJS, IJL => NIJL, 
-     &                              localcomm 
+     &                              AMOEAP
 
-      USE WAM_MPI_MODULE,    ONLY : NPR => PETOTAL    
+      USE WAM_MPI_MODULE,    ONLY : NPR => PETOTAL
 
 ! ----------------------------------------------------------------------
 
@@ -76,18 +73,16 @@
 
       REAL,    DIMENSION(NDIM)  :: BLATB, BLNGB
       INTEGER, DIMENSION(NDIM)  :: IGARB, IJARB
-      INTEGER, DIMENSION(NPROC) :: NSTART, NEND           
+      INTEGER, DIMENSION(NPROC) :: NSTART, NEND
 
-      INTEGER, ALLOCATABLE :: KXLTMIN(:)  
-      INTEGER, ALLOCATABLE :: KXLTMAX(:)  
-      
-      INTEGER :: ierr 
-      
+      INTEGER, ALLOCATABLE :: KXLTMIN(:)
+      INTEGER, ALLOCATABLE :: KXLTMAX(:)
+
+
       INTEGER, PARAMETER            :: KIND_D = 8
-      REAL (KIND=KIND_D), PARAMETER :: FRAC_SEC_R = 100.D0 
-      REAL (KIND=KIND_D), PARAMETER :: M_MINUTE_R = 60.D0*FRAC_SEC_R 
-      REAL (KIND=KIND_D), PARAMETER :: M_DEGREE_R = 60.D0*M_MINUTE_R 
-      REAL (KIND=KIND_D), PARAMETER :: M_S_PER_R = 360.D0*M_DEGREE_R 
+      REAL (KIND=KIND_D), PARAMETER :: FRAC_SEC_R = 100.D0
+      REAL (KIND=KIND_D), PARAMETER :: M_MINUTE_R = 60.D0*FRAC_SEC_R
+      REAL (KIND=KIND_D), PARAMETER :: M_DEGREE_R = 60.D0*M_MINUTE_R
 
       REAL (KIND=KIND_D) :: XDELLA_REAL
       REAL (KIND=KIND_D) :: XDELLO_REAL
@@ -133,7 +128,7 @@
         ENDDO
       ENDDO
 
-     
+
 !*    1. LOOP OVER INPUT LATITUDES, LONGITUDES.
 !        --------------------------------------
 
@@ -151,7 +146,7 @@
 !         ----------------------------
 
         IOLT = NINT((BLATB(IO)-AMOSOP_REAL)/XDELLA_REAL+1.0)
-        ALONG = MOD(BLNGB(IO)-AMOWEP_REAL+720.,360.)
+        ALONG = REAL(MOD(BLNGB(IO)-AMOWEP_REAL+720.D0,360.D0))
         IF(IOLT.LT.ILATS.OR.IOLT.GT.ILATN ) THEN
           ZDEL=XDELLO_REAL
         ELSE
@@ -163,7 +158,7 @@
 
         IF (IOLG.EQ.(NLONRGG(IOLT)+1) .AND. IPER) IOLG = 1
 
-  
+
         IF(IOLG.LT.1.OR.IOLG.GT.NLONRGG(IOLT).OR.
      &     IOLT.LT.ILATS.OR.IOLT.GT.ILATN ) THEN
 

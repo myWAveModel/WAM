@@ -1,5 +1,5 @@
-       SUBROUTINE SMOOTHSARSPEC(LSPEC,NSPEC,NANG,NFRE,SPEC) 
- 
+       SUBROUTINE SMOOTHSARSPEC(LSPEC,NSPEC,NANG,NFRE,SPEC)
+
 !---------------------------------------------------------------------
 
 !     PURPOSE
@@ -16,7 +16,7 @@
 
 !**********************************************************************
 
-      USE WAM_FRE_DIR_MODULE,   ONLY : DFIM, DF
+      USE WAM_FRE_DIR_MODULE,   ONLY : DFIM
 
 ! ----------------------------------------------------------------------
 
@@ -29,25 +29,25 @@
       REAL :: WORK(LSPEC:NSPEC,NANG,NFRE)
       REAL, DIMENSION(LSPEC:NSPEC) ::  EM, EW, TEMP
 
-      REAL, PARAMETER :: EPSMIN=0.1E-32 
+      REAL, PARAMETER :: EPSMIN=0.1E-32
 
 !     COMPUTE THE ENERGY OF THE ORIGINAL SPECTRA
 
-      DO ISPEC = LSPEC,NSPEC 
-        EM(ISPEC) = EPSMIN 
+      DO ISPEC = LSPEC,NSPEC
+        EM(ISPEC) = EPSMIN
       ENDDO
 
       DO M=1,NFRE
-        DO ISPEC = LSPEC,NSPEC 
+        DO ISPEC = LSPEC,NSPEC
           TEMP(ISPEC) = 0.
         ENDDO
         DO K=1,NANG
-          DO ISPEC = LSPEC,NSPEC 
+          DO ISPEC = LSPEC,NSPEC
             TEMP(ISPEC) = TEMP(ISPEC)+SPEC(ISPEC,K,M)
           ENDDO
         ENDDO
-        DO ISPEC = LSPEC,NSPEC 
-          EM(ISPEC) = EM(ISPEC)+DFIM(M)*TEMP(ISPEC) 
+        DO ISPEC = LSPEC,NSPEC
+          EM(ISPEC) = EM(ISPEC)+DFIM(M)*TEMP(ISPEC)
         ENDDO
       ENDDO
 
@@ -61,15 +61,15 @@
         IF (KP.GT. NANG) KP = 1
 
         DO M=2,NFRE-1
-          DO ISPEC = LSPEC,NSPEC 
+          DO ISPEC = LSPEC,NSPEC
             WORK(ISPEC,K,M) = SPEC(ISPEC,KM,M-1) +
-     &                     2.*SPEC(ISPEC,KM,M)   + 
-     &                        SPEC(ISPEC,KM,M+1) + 
-     &                     2.*SPEC(ISPEC,K,M-1)  + 
-     &                     4.*SPEC(ISPEC,K,M)    + 
-     &                     2.*SPEC(ISPEC,K,M+1)  + 
-     &                        SPEC(ISPEC,KP,M-1) + 
-     &                     2.*SPEC(ISPEC,KP,M)   + 
+     &                     2.*SPEC(ISPEC,KM,M)   +
+     &                        SPEC(ISPEC,KM,M+1) +
+     &                     2.*SPEC(ISPEC,K,M-1)  +
+     &                     4.*SPEC(ISPEC,K,M)    +
+     &                     2.*SPEC(ISPEC,K,M+1)  +
+     &                        SPEC(ISPEC,KP,M-1) +
+     &                     2.*SPEC(ISPEC,KP,M)   +
      &                        SPEC(ISPEC,KP,M+1)
           ENDDO
         ENDDO
@@ -84,7 +84,7 @@
         IF (KP.GT. NANG) KP = 1
 
         DO M=2,NFRE-1
-          DO ISPEC = LSPEC,NSPEC 
+          DO ISPEC = LSPEC,NSPEC
             SPEC(ISPEC,K,M) = C16 * WORK(ISPEC,K,M)
           ENDDO
         ENDDO
@@ -92,20 +92,20 @@
 
 !     COMPUTE THE ENERGY OF THE SMOOTHED SPECTRA
 
-      DO ISPEC = LSPEC,NSPEC 
-        EW(ISPEC) = EPSMIN 
+      DO ISPEC = LSPEC,NSPEC
+        EW(ISPEC) = EPSMIN
       ENDDO
 
       DO M=1,NFRE
-        DO ISPEC = LSPEC,NSPEC 
+        DO ISPEC = LSPEC,NSPEC
           TEMP(ISPEC) = 0.
         ENDDO
         DO K=1,NANG
-          DO ISPEC = LSPEC,NSPEC 
+          DO ISPEC = LSPEC,NSPEC
             TEMP(ISPEC) = TEMP(ISPEC)+SPEC(ISPEC,K,M)
           ENDDO
         ENDDO
-        DO ISPEC = LSPEC,NSPEC 
+        DO ISPEC = LSPEC,NSPEC
           EW(ISPEC) = EW(ISPEC)+DFIM(M)*TEMP(ISPEC)
         ENDDO
       ENDDO
@@ -115,11 +115,11 @@
 
       DO M=1,NFRE
         DO K=1,NANG
-          DO ISPEC = LSPEC,NSPEC 
+          DO ISPEC = LSPEC,NSPEC
             SPEC(ISPEC,K,M) = (EM(ISPEC)/EW(ISPEC))*SPEC(ISPEC,K,M)
           ENDDO
         ENDDO
       ENDDO
 
       RETURN
-      END SUBROUTINE SMOOTHSARSPEC 
+      END SUBROUTINE SMOOTHSARSPEC
