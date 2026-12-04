@@ -1100,8 +1100,10 @@ ALLOCATE(WOK2(ninf-1:nsup))
          CGS = GOM(M)*SD                !! GROUP VELOCITIES.
          CGC = GOM(M)*CD
 
-         WOK1(ninf-1:nsup) = U(ninf-1:nsup) + CGS
-         WOK2(ninf-1:nsup) = (V(ninf-1:nsup) + CGC)*DELPH0
+         WOK1(ninf-1)    = CGS                   !! LAND POINT (NINF-1): NO CURRENT
+         WOK1(ninf:nsup) = U(ninf:nsup) + CGS
+         WOK2(ninf-1)    = CGC*DELPH0            !! LAND POINT (NINF-1): NO CURRENT
+         WOK2(ninf:nsup) = (V(ninf:nsup) + CGC)*DELPH0
 
          DO IJ=NIJS,NIJL
             DLW = (WOK1(IJ) + WOK1(KLON(IJ,1))) * DELLA0(IJ)
@@ -1185,7 +1187,9 @@ ALLOCATE(WOK2(ninf-1:nsup))
          KP = KPM(K, 1)
          KM = KPM(K,-1)
 
-         DO IJ = ninf-1,nsup
+         WOK1(ninf-1) =  SD*CGOND(ninf-1,M)            !! LAND POINT (NINF-1):
+         WOK2(ninf-1) =  CD*CGOND(ninf-1,M) * DELPH0   !! NO CURRENT
+         DO IJ = ninf,nsup
             WOK1(IJ) =  U(IJ) + SD*CGOND(IJ,M)
             WOK2(IJ) = (V(IJ) + CD*CGOND(IJ,M)) * DELPH0
          END DO
@@ -1543,8 +1547,10 @@ FRE: DO M = 1,ML
       CGS = GOM(M)*SD                       !! GROUP VELOCITIES.
       CGC = GOM(M)*CD
 
-      WOK1(ninf-1:nsup) = U(ninf-1:nsup) + CGS
-      WOK2(ninf-1:nsup) = (V(ninf-1:nsup) + CGC) * DELPH0
+      WOK1(ninf-1)    = CGS                   !! LAND POINT (NINF-1): NO CURRENT
+      WOK1(ninf:nsup) = U(ninf:nsup) + CGS
+      WOK2(ninf-1)    = CGC*DELPH0            !! LAND POINT (NINF-1): NO CURRENT
+      WOK2(ninf:nsup) = (V(ninf:nsup) + CGC)*DELPH0
 
       DO IJ = NIJS,NIJL
          DLW = (WOK1(IJ) + WOK1(KLON(IJ,1))) * DELLA0(IJ)
@@ -1636,8 +1642,10 @@ FRE: DO M = 1,ML
       CGS = GOM(M)*SD                       !! GROUP VELOCITIES.
       CGC = GOM(M)*CD
 
-      WOK1(ninf-1:nsup) = U(ninf-1:nsup) + CGS
-      WOK2(ninf-1:nsup) = (V(ninf-1:nsup) + CGC) * DELPH0
+      WOK1(ninf-1)    = CGS                   !! LAND POINT (NINF-1): NO CURRENT
+      WOK1(ninf:nsup) = U(ninf:nsup) + CGS
+      WOK2(ninf-1)    = CGC*DELPH0            !! LAND POINT (NINF-1): NO CURRENT
+      WOK2(ninf:nsup) = (V(ninf:nsup) + CGC)*DELPH0
 
       DO IJ = NIJS,NIJL
          DLW = (WOK1(IJ) + WOK1(KLON(IJ,1))) * DELLA0(IJ)
@@ -1733,8 +1741,10 @@ FRE: DO M = 1,ML
       SP = DELTH0*(SINTH(K)+SINTH(KP))      !! GRID REFRACTION.
       SM = DELTH0*(SINTH(K)+SINTH(KM))
 
-      WOK1(ninf-1:nsup) = U(ninf-1:nsup)+SD*CGOND(ninf-1:nsup,M)
-      WOK2(ninf-1:nsup) = (V(ninf-1:nsup)+CD*CGOND(ninf-1:nsup,M))*DELPH0
+      WOK1(ninf-1)    = SD*CGOND(ninf-1,M)    !! LAND POINT (NINF-1): NO CURRENT
+      WOK1(ninf:nsup) = U(ninf:nsup)+SD*CGOND(ninf:nsup,M)
+      WOK2(ninf-1)    = CD*CGOND(ninf-1,M)*DELPH0   !! LAND POINT: NO CURRENT
+      WOK2(ninf:nsup) = (V(ninf:nsup)+CD*CGOND(ninf:nsup,M))*DELPH0
 
       DO IJ = NIJS,NIJL
 
@@ -1853,8 +1863,10 @@ FRE: DO M = 1,ML
       SP = DELTH0*(SINTH(K)+SINTH(KP))      !! GRID REFRACTION.
       SM = DELTH0*(SINTH(K)+SINTH(KM))
 
-      WOK1(ninf-1:nsup) = U(ninf-1:nsup)+SD*CGOND(ninf-1:nsup,M)
-      WOK2(ninf-1:nsup) = (V(ninf-1:nsup)+CD*CGOND(ninf-1:nsup,M))*DELPH0
+      WOK1(ninf-1)    = SD*CGOND(ninf-1,M)    !! LAND POINT (NINF-1): NO CURRENT
+      WOK1(ninf:nsup) = U(ninf:nsup)+SD*CGOND(ninf:nsup,M)
+      WOK2(ninf-1)    = CD*CGOND(ninf-1,M)*DELPH0   !! LAND POINT: NO CURRENT
+      WOK2(ninf:nsup) = (V(ninf:nsup)+CD*CGOND(ninf:nsup,M))*DELPH0
 
       DO IJ = NIJS,NIJL
 

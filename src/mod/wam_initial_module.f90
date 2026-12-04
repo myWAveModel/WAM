@@ -158,6 +158,7 @@ USE WAM_OASIS_MODULE,     ONLY: USE_OASIS_ELEV_IN,USE_OASIS_CURR_IN,	&  !! ModR0
 				WAM_OASIS_REC_TOPO,WAM_OASIS_REC_CURRENT
 
 INTEGER :: LEN
+INTEGER :: IJ, IC
 LOGICAL :: ERROR,gotfield  !! ModR04: new gotfield
 
 ! ---------------------------------------------------------------------------- !
@@ -212,10 +213,13 @@ IF (SPHERICAL_RUN .AND. .NOT.ONE_POINT) THEN
 
    DCO(ninf:nsup) = 1./COSPH(KFROMIJ(ninf:nsup))           !! COSINE OF LATITUDE.
    DPSN = 1.
-   WHERE (KLAT(nijs:nijl,1,1).NE.ninf-1) DPSN(nijs:nijl,1) =                   &
-&         DCO(nijs:nijl)/DCO(KLAT(nijs:nijl,1,1))         !! COS PHI FACTOR SOUTH.
-   WHERE (KLAT(nijs:nijl,2,1).NE.ninf-1) DPSN(nijs:nijl,2) =                   &
-&         DCO(nijs:nijl)/DCO(KLAT(nijs:nijl,2,1))         !! COS PHI FACTOR NORTH.
+   DO IJ = nijs,nijl          !! DO LOOP INSTEAD OF WHERE: A MASKED VECTOR   
+      DO IC = 1,2             !! SUBSCRIPT MAY STILL BE EVALUATED AT NINF-1 
+         IF (KLAT(IJ,IC,1).NE.ninf-1) THEN       !! (LAND), WHICH IS OUTSIDE  
+            DPSN(IJ,IC) = DCO(IJ)/DCO(KLAT(IJ,IC,1))   !! THE BOUNDS OF DCO.  
+         END IF                !! IC=1: COS PHI FACTOR SOUTH, IC=2: NORTH.    
+      END DO
+   END DO
 END IF
 
 ! ---------------------------------------------------------------------------- !
