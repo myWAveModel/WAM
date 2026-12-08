@@ -198,6 +198,7 @@ subroutine create_dimensions()
         call check_status(nf90_def_var(NETCDF_FILE_ID, TRIM(name_int_params), NF90_FLOAT, &
         &                               (/LON_DIM_ID, LAT_DIM_ID, TIME_DIM_ID/),  &
         &                                VARIABLE_IDS(i)))
+        call check_status(nf90_def_var_deflate(NETCDF_FILE_ID, VARIABLE_IDS(i), 1, 1, 1))
         call check_status(nf90_put_att(NETCDF_FILE_ID, VARIABLE_IDS(i), "_FillValue", fill_value))
         call check_status(nf90_put_att(NETCDF_FILE_ID, VARIABLE_IDS(i), "standard_name", TRIM(std_name_int_params)))
         call check_status(nf90_put_att(NETCDF_FILE_ID, VARIABLE_IDS(i), "long_name", TRIM(long_name_int_params)))
