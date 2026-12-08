@@ -864,8 +864,8 @@ contains
       call params%set_name_ip("VTM01_SW2", id=45)
       call params%set_name_ip("VMDR_SW2", id=46)
 
-      call params%set_name_ip("VSDY", id=57)
-      call params%set_name_ip("VSDX", id=58)
+      call params%set_name_ip("VSDX", id=57)
+      call params%set_name_ip("VSDY", id=58)
       call params%set_name_ip("EFLX", id=59)
 
       call params%set_name_ip("MFLXU", id=61)
