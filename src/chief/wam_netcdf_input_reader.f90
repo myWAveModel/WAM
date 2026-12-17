@@ -259,7 +259,7 @@ subroutine read_wind_fields(CD_WIND_READ, WIND_INPUT_FILE_NAME)
 
   CALL MPI_Bcast(need_new_file, 1, MPI_INTEGER, 0, localcomm , ierr)
   
-  if (need_new_file == 1) then
+  if (idx == 0) need_new_file = 1
     if (irank == 1) then
       call close_netcdf_file()
       call open_netcdf_file(CD_WIND_READ, WIND_INPUT_FILE_NAME)
