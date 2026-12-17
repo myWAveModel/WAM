@@ -51,6 +51,21 @@ elif [ "$1" == strand-GCC ]; then
         export LDOPT="${NCDFIN} ${NCDFLIB} ${NCDFFLAGS}"
 
 
+elif [ "$1" == momentum-oneAPI ]; then
+        #### MOMENTUM - stack 2026.10, oneAPI 2026 (ifx), Intel MPI ####
+        module purge
+        module load stack/2026.10 oneapi/2026.0.0
+        module load impi/2021.18.0 netcdf-fortran/4.6.2
+
+        export FC=mpiifx
+        export FFLAGS='-heap-arrays 64 -fp-model precise -O3'
+        NFDIR=$(nf-config --prefix)
+        NCDIR=$(nc-config --prefix)
+        H5DIR=/gpfs/software/stacks/2026.10/install/linux-x86_64_v3/hdf5-1.14.6-jsdphkvznr3mospehkluz5zxljg3j6jq/lib
+        export LDOPT="-I$NFDIR/include -L$NFDIR/lib -L$NCDIR/lib -lnetcdff -lnetcdf \
+                      -Wl,-rpath,$NFDIR/lib -Wl,-rpath,$NCDIR/lib -Wl,-rpath-link,$H5DIR"
+
+
 elif [ "$1" == levante ]; then
         #### LEVANTE - OpenMPI (wk.make.LEVANTE) ####
         module purge
