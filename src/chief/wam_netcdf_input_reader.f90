@@ -255,15 +255,16 @@ subroutine read_wind_fields(CD_WIND_READ, WIND_INPUT_FILE_NAME)
   if (irank == 1) then
    idx = get_index_matching_timestamp(CD_WIND_READ)
    WRITE(IU06,*) "First hit index: ", idx
+   if (idx == 0) need_new_file = 1
   end if !irank
 
   CALL MPI_Bcast(need_new_file, 1, MPI_INTEGER, 0, localcomm , ierr)
   
-  if (idx == 0) need_new_file = 1
+  if (need_new_file == 1) then
     if (irank == 1) then
       call close_netcdf_file()
       call open_netcdf_file(CD_WIND_READ, WIND_INPUT_FILE_NAME)
-  end if !irank  
+    end if !irank  
   call get_time_attributes()
     if (irank ==1) then 
       idx = get_index_matching_timestamp(CD_WIND_READ)
